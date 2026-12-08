@@ -15,7 +15,8 @@
  */
 class InputVirtualGamepad {
     constructor() {
-        this._pad = new AppInputVirtualGamepad(InputVirtualGamepad.LAYOUT);
+        this._controller = ((typeof InputManager !== 'undefined') ? InputManager.getInstance().getTouchController() : null);
+        this._pad        = ((this._controller === null) ? new AppInputVirtualGamepad(InputVirtualGamepad.LAYOUT) : null);
     }
 
     /**
@@ -23,12 +24,20 @@ class InputVirtualGamepad {
      * @param {ScreenManager} screen
      */
     bindScreen(screen) {
+        if (this._controller !== null) {
+            this._controller.mount(screen.getDisplay());
+            return this;
+        }
         this._pad.bindDisplay(screen.getDisplay());
         return this;
     }
 
     // Driven by Inputs: only the active virtualGamepad mode shows the controls.
     setVisible(visible) {
+        if (this._controller !== null) {
+            this._controller.setVisible(visible);
+            return this;
+        }
         this._pad.setVisible(visible);
         return this;
     }
@@ -38,12 +47,36 @@ class InputVirtualGamepad {
      * @param {number} fraction 0..1
      */
     setDeadZone(kind, fraction) {
+        if (this._controller !== null) {
+            if (kind === 'move') {
+                this._controller.setDeadZone(fraction);
+            }
+            return this;
+        }
         this._pad.setDeadZone(kind, fraction);
         return this;
     }
 
     setFireSensitivity(factor) {
+        if (this._controller !== null) {
+            this._controller.setFireSensitivity(factor);
+            return this;
+        }
         this._pad.setFireSensitivity(factor);
+        return this;
+    }
+
+    setLookSensitivity(factor) {
+        if (this._controller !== null) {
+            this._controller.setLookSensitivity(factor);
+        }
+        return this;
+    }
+
+    setInvertY(inverted) {
+        if (this._controller !== null) {
+            this._controller.setInvertY(inverted);
+        }
         return this;
     }
 
@@ -53,6 +86,10 @@ class InputVirtualGamepad {
      * @param {boolean} allowed
      */
     allowControl(control, allowed) {
+        if (this._controller !== null) {
+            this._controller.allowControl(control, allowed);
+            return this;
+        }
         this._pad.allowControl(control, allowed);
         return this;
     }
@@ -66,59 +103,69 @@ class InputVirtualGamepad {
      * @param {number} y
      */
     placeButton(control, x, y) {
-        this._pad.placeButton(control, x, y);
+        if (this._pad !== null) {
+            this._pad.placeButton(control, x, y);
+        }
         return this;
     }
 
     readJoy1X() {
-        return this._pad.readMoveX();
+        return ((this._controller !== null) ? this._controller.readMoveX() : this._pad.readMoveX());
     }
 
     // Finger up is forward, +1 in the engine convention.
     readJoy1Y() {
-        return -this._pad.readMoveY();
+        return ((this._controller !== null) ? this._controller.readMoveY() : -this._pad.readMoveY());
     }
 
     readJoy2X() {
-        return this._pad.readAimX();
+        return ((this._controller !== null) ? 0 : this._pad.readAimX());
     }
 
     readJoy2Y() {
-        return this._pad.readAimY();
+        return ((this._controller !== null) ? 0 : this._pad.readAimY());
+    }
+
+    consumeDirectLookDeltaX() {
+        return ((this._controller !== null) ? this._controller.consumeLookDeltaX() : null);
+    }
+
+    consumeDirectLookDeltaY() {
+        return ((this._controller !== null) ? this._controller.consumeLookDeltaY() : null);
     }
 
     readButtonJump() {
-        return this._pad.readButton('jump');
+        return ((this._controller !== null) ? this._controller.readButton('jump') : this._pad.readButton('jump'));
     }
 
     readButtonAction() {
-        return this._pad.readButton('action');
+        return ((this._controller !== null) ? this._controller.readButton('action') : this._pad.readButton('action'));
     }
 
     readButtonCrouch() {
-        return this._pad.readButton('crouch');
+        return ((this._controller !== null) ? this._controller.readButton('crouch') : this._pad.readButton('crouch'));
     }
 
     readButtonFire() {
-        return this._pad.readFire();
+        return ((this._controller !== null) ? this._controller.readButton('fire') : this._pad.readFire());
     }
 
     readButtonPause() {
-        return this._pad.readButton('pause');
+        return ((this._controller !== null) ? this._controller.readButton('pause') : this._pad.readButton('pause'));
     }
 
     readButtonMap() {
-        return this._pad.readButton('map');
+        return ((this._controller !== null) ? this._controller.readButton('map') : this._pad.readButton('map'));
     }
 
     readButtonRun() {
-        return this._pad.readButton('run');
+        return ((this._controller !== null) ? this._controller.readButton('run') : this._pad.readButton('run'));
     }
 
     // The top-right zone cycles to the next weapon. There is no previous
     // binding on the virtual gamepad.
     readButtonWeaponNext() {
-        return this._pad.readButton('weaponNext');
+        return ((this._controller !== null) ? this._controller.readButton('weaponNext') : this._pad.readButton('weaponNext'));
     }
 
     readButtonWeaponPrev() {

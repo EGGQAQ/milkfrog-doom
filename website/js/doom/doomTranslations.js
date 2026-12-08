@@ -652,6 +652,20 @@ class DoomTranslations {
                 es: 'Software de alambre',
                 zh: '软件渲染（线框）'
             },
+            'value.quality.hd': {
+                fr: 'HD amélioré',
+                en: 'HD Enhanced',
+                it: 'HD avanzato',
+                es: 'HD mejorado',
+                zh: '高清增强'
+            },
+            'value.quality.classic': {
+                fr: 'Classique 1993',
+                en: '1993 Classic',
+                it: 'Classico 1993',
+                es: 'Clásico 1993',
+                zh: '经典像素'
+            },
             'device.auto': {
                 fr: 'Automatique : {device}',
                 en: 'Automatic: {device}',
@@ -1151,6 +1165,13 @@ class DoomTranslations {
                 es: 'Idioma',
                 zh: '界面语言'
             },
+            'settings.display.qualityMode': {
+                fr: 'Mode graphique',
+                en: 'Quality preset',
+                it: 'Modalità grafica',
+                es: 'Modo gráfico',
+                zh: '画质模式'
+            },
             'settings.display.renderer': {
                 fr: 'Moteur de rendu',
                 en: 'Rendering engine',
@@ -1452,6 +1473,13 @@ class DoomTranslations {
                 it: 'Dispositivo',
                 es: 'Dispositivo',
                 zh: '输入设备'
+            },
+            'settings.controls.lookSensitivity': {
+                fr: 'Sensibilité de la vue',
+                en: 'Look sensitivity',
+                it: 'Sensibilità visuale',
+                es: 'Sensibilidad de vista',
+                zh: '视角灵敏度'
             },
             'settings.pad.yInverse': {
                 fr: 'Inverser l\'axe vertical',

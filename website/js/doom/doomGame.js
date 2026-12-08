@@ -255,6 +255,10 @@ class DoomGame {
         this._pauseWasDown = true;
 
         this._presentation.startLevelSound(this._mapInfo.musicLumpsFor(this._levelCode));
+        if (typeof WebDoomUi !== 'undefined') {
+            WebDoomUi.getInstance().hideLanding();
+            WebDoomUi.getInstance().showInGameBar();
+        }
         this._role.levelStarted({levelCode: this._levelCode, skill: this._skill, thingFilter: this._role.thingFilter(), waterEffects: this._role.waterEffects()});
         this._hosted.releaseSeats();
         // A session opened from the pause and never started: the level just
@@ -355,6 +359,9 @@ class DoomGame {
     // A gamepad pause can leave the pointer lock engaged. Inputs are null
     // before the first level.
     teardownLevel() {
+        if (typeof WebDoomUi !== 'undefined') {
+            WebDoomUi.getInstance().hideInGameBar();
+        }
         if (this._inputs !== null) {
             this._inputs.releaseMouse();
         }
@@ -420,6 +427,9 @@ class DoomGame {
         this._role.setLocalPaused(true);
         doomSound.setPaused(true);
         this._inputs.releaseMouse().setVirtualPadVisible(false);
+        if (typeof WebDoomUi !== 'undefined') {
+            WebDoomUi.getInstance().setInGameBarVisible(false);
+        }
     }
 
     // The browser refuses the mouse grab on an Escape resume (no user
@@ -440,6 +450,10 @@ class DoomGame {
         this._presentation.applyRendererSetting(false);
         this._presentation.applyPadControls();
         this._inputs.setVirtualPadVisible(true);
+        if (typeof WebDoomUi !== 'undefined') {
+            WebDoomUi.getInstance().setInGameBarVisible(true);
+            WebDoomUi.getInstance().refreshQualityButton();
+        }
         if (this._inputs.getMode() === 'keyboardMouse') {
             this._inputs.grabMouse();
         }

@@ -143,9 +143,7 @@ class DoomPresentation {
      */
     _buildDisplay() {
         this._screen = new ScreenManager('screen', {
-            fullscreen: true,
-            virtualWidth: DoomPresentation.VIRTUAL_WIDTH,
-            virtualHeight: DoomPresentation.VIRTUAL_HEIGHT
+            fullscreen: true
         });
 
         this._inputs.bindScreen(this._screen);

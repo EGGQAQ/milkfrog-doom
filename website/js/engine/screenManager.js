@@ -36,8 +36,10 @@ class ScreenManager {
         if (this._fullscreen) {
             this._container.style.top    = '0';
             this._container.style.left   = '0';
-            this._container.style.width  = '100vw';
-            this._container.style.height = '100vh';
+            this._container.style.right  = '0';
+            this._container.style.bottom = '0';
+            this._container.style.width  = '100%';
+            this._container.style.height = '100%';
         }
 
         this._screen.appendChild(this._container);
@@ -148,7 +150,16 @@ class ScreenManager {
         const viewPortWidth  = this._viewPortWidth;
         const viewPortHeight = viewPortWidth * this._screenHeight / this._screenWidth;
 
-        this._engine.setScreen(this._screenWidth, this._screenHeight);
+        // Mobile DPR performance guard: cap internal pixel ratio at 1.5x on touch devices, 2.0x on desktop
+        const rawDpr   = ((typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1);
+        const isMobile = ((typeof window !== 'undefined' && window.matchMedia)
+            && (window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0)));
+        const dprCap   = (isMobile ? 1.5 : 2.0);
+        const dpr      = Math.max(1, Math.min(rawDpr, dprCap));
+        const renderW  = Math.max(1, Math.round(this._screenWidth * dpr));
+        const renderH  = Math.max(1, Math.round(this._screenHeight * dpr));
+
+        this._engine.setScreen(renderW, renderH);
         this._engine.setView(-viewPortWidth / 2, viewPortWidth / 2, -viewPortHeight / 2, viewPortHeight / 2);
     }
 

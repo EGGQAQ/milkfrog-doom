@@ -17,6 +17,17 @@ class DoomSettings extends AppSettings {
         return AppSettings.percentValues([60, 70, 80, 90, 100]);
     }
 
+    static get LOOK_SENSITIVITY_VALUES() {
+        return AppSettings.percentValues([50, 65, 80, 100, 120, 150, 180, 200]);
+    }
+
+    static get QUALITY_MODE_VALUES() {
+        return [
+            {code: DoomSettings.QUALITY_HD,      labelCode: 'value.quality.hd'},
+            {code: DoomSettings.QUALITY_CLASSIC, labelCode: 'value.quality.classic'}
+        ];
+    }
+
     static get VOLUME_VALUES() {
         return AppSettings.percentValues([0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
     }
@@ -54,6 +65,7 @@ class DoomSettings extends AppSettings {
     static get DEFINITIONS() {
         return [
             {key: 'display.language',             nameCode: 'settings.display.language',           type: 'list', default: 'zh', values: [{code: 'zh', label: '简体中文'}, {code: 'en', label: 'English'}, {code: 'fr', label: 'Français'}, {code: 'it', label: 'Italiano'}, {code: 'es', label: 'Español'}]},
+            {key: 'display.quality_mode',         nameCode: 'settings.display.qualityMode',        type: 'list', default: DoomSettings.QUALITY_HD, values: DoomSettings.QUALITY_MODE_VALUES},
             // Codes must match the keys of Object3dRendererList.
             {key: 'display.renderer',             nameCode: 'settings.display.renderer',           type: 'list', default: 'webgl', values: [{code: 'webgl', label: 'WebGL'}, {code: 'full', labelCode: 'value.renderer.softwareTextured'}, {code: 'flat', labelCode: 'value.renderer.softwareFlat'}, {code: 'fast', labelCode: 'value.renderer.softwareWireframe'}]},
             {key: 'display.crosshair',            nameCode: 'settings.display.crosshair',          type: 'bool', default: true},
@@ -61,7 +73,7 @@ class DoomSettings extends AppSettings {
             {key: 'display.texture_smoothing',    nameCode: 'settings.display.textureSmoothing',   type: 'bool', default: true},
             // Read when a level is built: a change shows from the next load on.
             {key: 'display.water_effects',        nameCode: 'settings.display.waterEffects',       type: 'bool', default: true},
-            {key: 'display.show_fps',             nameCode: 'settings.display.showFps',            type: 'bool', default: false},
+            {key: 'display.show_fps',             nameCode: 'settings.display.showFps',            type: 'bool', default: true},
             // None of these exists in vanilla: fall damage stays off to match it,
             // jumping and crouching are on since they cost nothing when unused.
             {key: 'game.fall_damage',             nameCode: 'settings.game.fallDamage',            type: 'bool', default: false},
@@ -81,6 +93,7 @@ class DoomSettings extends AppSettings {
             {key: 'sound.custom_bgm',             nameCode: 'settings.sound.customBgm',            type: 'bool', default: true},
             // Codes must match Inputs.MODES; the Controls page offers the available ones only.
             {key: 'controls.device',              nameCode: 'settings.controls.device',            type: 'list', default: DoomSettings.DEVICE_AUTO, values: [{code: DoomSettings.DEVICE_AUTO, labelCode: 'device.auto'}, {code: 'keyboardMouse', labelCode: 'device.keyboardMouse'}, {code: 'gamepad', labelCode: 'device.gamepad'}, {code: 'virtualGamepad', labelCode: 'device.virtualPad'}]},
+            {key: 'controls.look_sensitivity',    nameCode: 'settings.controls.lookSensitivity',   type: 'list', default: '100', values: DoomSettings.LOOK_SENSITIVITY_VALUES},
             {key: 'pad.y_inverse',                nameCode: 'settings.pad.yInverse',               type: 'bool', default: false},
             // Captured by pushing the stick towards `direction`; the defaults
             // mirror InputGamepad.DEFAULT_AXIS_MAPPING.
@@ -118,13 +131,13 @@ class DoomSettings extends AppSettings {
             {key: 'keyboard.fire',                nameCode: 'settings.action.fire',                type: 'char', default: 'KeyQ',      action: 'fire'},
             {key: 'keyboard.weapon_prev',         nameCode: 'settings.action.weaponPrev',          type: 'char', default: 'KeyF',      action: 'weaponPrev'},
             {key: 'keyboard.weapon_next',         nameCode: 'settings.action.weaponNext',          type: 'char', default: 'KeyG',      action: 'weaponNext'},
-            {key: 'keyboard.weapon_slot_1',       nameCode: 'settings.keyboard.weaponSlot1',       type: 'char', default: '',          action: 'weaponSlot1'},
-            {key: 'keyboard.weapon_slot_2',       nameCode: 'settings.keyboard.weaponSlot2',       type: 'char', default: '',          action: 'weaponSlot2'},
-            {key: 'keyboard.weapon_slot_3',       nameCode: 'settings.keyboard.weaponSlot3',       type: 'char', default: '',          action: 'weaponSlot3'},
-            {key: 'keyboard.weapon_slot_4',       nameCode: 'settings.keyboard.weaponSlot4',       type: 'char', default: '',          action: 'weaponSlot4'},
-            {key: 'keyboard.weapon_slot_5',       nameCode: 'settings.keyboard.weaponSlot5',       type: 'char', default: '',          action: 'weaponSlot5'},
-            {key: 'keyboard.weapon_slot_6',       nameCode: 'settings.keyboard.weaponSlot6',       type: 'char', default: '',          action: 'weaponSlot6'},
-            {key: 'keyboard.weapon_slot_7',       nameCode: 'settings.keyboard.weaponSlot7',       type: 'char', default: '',          action: 'weaponSlot7'},
+            {key: 'keyboard.weapon_slot_1',       nameCode: 'settings.keyboard.weaponSlot1',       type: 'char', default: 'Digit1',    action: 'weaponSlot1'},
+            {key: 'keyboard.weapon_slot_2',       nameCode: 'settings.keyboard.weaponSlot2',       type: 'char', default: 'Digit2',    action: 'weaponSlot2'},
+            {key: 'keyboard.weapon_slot_3',       nameCode: 'settings.keyboard.weaponSlot3',       type: 'char', default: 'Digit3',    action: 'weaponSlot3'},
+            {key: 'keyboard.weapon_slot_4',       nameCode: 'settings.keyboard.weaponSlot4',       type: 'char', default: 'Digit4',    action: 'weaponSlot4'},
+            {key: 'keyboard.weapon_slot_5',       nameCode: 'settings.keyboard.weaponSlot5',       type: 'char', default: 'Digit5',    action: 'weaponSlot5'},
+            {key: 'keyboard.weapon_slot_6',       nameCode: 'settings.keyboard.weaponSlot6',       type: 'char', default: 'Digit6',    action: 'weaponSlot6'},
+            {key: 'keyboard.weapon_slot_7',       nameCode: 'settings.keyboard.weaponSlot7',       type: 'char', default: 'Digit7',    action: 'weaponSlot7'},
             {key: 'keyboard.toggle_hud',          nameCode: 'settings.keyboard.toggleHud',         type: 'char', default: 'KeyH',      action: 'toggleHud'},
             {key: 'keyboard.map',                 nameCode: 'settings.action.map',                 type: 'char', default: 'Tab',       action: 'map'},
             {key: 'keyboard.look_down',           nameCode: 'settings.keyboard.lookDown',          type: 'char', default: 'KeyK',      action: 'lookDown'},
@@ -140,6 +153,7 @@ class DoomSettings extends AppSettings {
 
     applyToInputs(inputs) {
         inputs.setPreferredMode(this.getControlsDevice());
+        inputs.setLookSensitivity(this.getControlsLookSensitivity());
         inputs.setLookInvertY('gamepad', this.getPadYInverse());
         inputs.setLookInvertY('virtualGamepad', this.getVirtualPadYInverse());
         inputs.setLookInvertY('keyboardMouse', this.getMouseYInverse());
@@ -169,6 +183,30 @@ class DoomSettings extends AppSettings {
         const device = this.get('controls.device');
 
         return ((device !== DoomSettings.DEVICE_AUTO) ? device : null);
+    }
+
+    getControlsLookSensitivity() {
+        return this.getPercent('controls.look_sensitivity');
+    }
+
+    getDisplayQualityMode() {
+        return this.get('display.quality_mode');
+    }
+
+    isHdQuality() {
+        return (this.getDisplayQualityMode() !== DoomSettings.QUALITY_CLASSIC);
+    }
+
+    toggleQualityMode() {
+        const next = (this.isHdQuality() ? DoomSettings.QUALITY_CLASSIC : DoomSettings.QUALITY_HD);
+        this.set('display.quality_mode', next);
+        this.set('display.texture_smoothing', (next === DoomSettings.QUALITY_HD));
+        this.set('display.distance_shading', (next === DoomSettings.QUALITY_HD));
+        try {
+            localStorage.setItem('webdoom.qualityMode', next);
+        } catch {
+        }
+        return next;
     }
 
     getPadYInverse() {
@@ -290,6 +328,8 @@ class DoomSettings extends AppSettings {
 
 DoomSettings.LIMIT_NONE               = 'none';
 DoomSettings.DEVICE_AUTO              = 'auto';
+DoomSettings.QUALITY_HD               = 'hd';
+DoomSettings.QUALITY_CLASSIC          = 'classic';
 DoomSettings.DEATHMATCH_WEAPONS_STAY  = 'weapons_stay';
 DoomSettings.DEATHMATCH_ITEMS_RESPAWN = 'items_respawn';
 

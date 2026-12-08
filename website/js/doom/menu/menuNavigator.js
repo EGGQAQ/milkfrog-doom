@@ -44,8 +44,33 @@ class MenuNavigator {
                 this._startDirect(wadName, levelCode, spawnOverride, skill);
                 return;
             }
+            if (typeof WebDoomUi !== 'undefined') {
+                WebDoomUi.getInstance().bindNavigator(this).showLanding();
+                return;
+            }
             this.showWadList();
         });
+    }
+
+    getRegistry() {
+        return this._registry;
+    }
+
+    /**
+     * One-click launch from the Chinese landing page directly into the WAD's first level.
+     */
+    async quickLaunchWad(meta, skill = MenuNavigator.DEFAULT_SKILL) {
+        this._selectedDifficulty = skill;
+        const modal = new MenuModal(this._display)
+            .showLoading(appTranslator.get('menu.wad.loading', {wad: WadRegistry.displayTitle(meta)}));
+        await this._launchGame(meta, null, null, modal, true);
+    }
+
+    /**
+     * Opens the Settings modal directly from the Chinese landing page.
+     */
+    openQuickOptions(onClose = null) {
+        new MenuOptionsModal(this._display).setOnClose(onClose).show();
     }
 
     /**

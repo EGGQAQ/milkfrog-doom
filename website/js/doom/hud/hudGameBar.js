@@ -76,6 +76,7 @@ class HudGameBar extends AbstractHud {
             pointerEvents: 'none', fontFamily: 'system-ui, sans-serif', color: '#fff',
             containerType: 'size'
         });
+        this._root.className = 'wdoom-hud-root';
         container.appendChild(this._root);
 
         this._buildHealthArmor();
@@ -88,6 +89,7 @@ class HudGameBar extends AbstractHud {
     // The debug view carries its own fps line: this one serves the game view.
     _buildFps() {
         const block = this._createEl('div', this._cornerStyle({bottom: '1em', left: '50%'}));
+        block.className = 'wdoom-hud-panel wdoom-hud-fps';
         block.style.transform = 'translateX(-50%)';
         block.style.display   = 'none';
 
@@ -282,6 +284,7 @@ class HudGameBar extends AbstractHud {
 
     _buildHealthArmor() {
         const block = this._createEl('div', this._cornerStyle({ bottom: '1em', left: '1em' }));
+        block.className = 'wdoom-hud-panel wdoom-hud-health';
 
         this._els.effects = this._createEl('div', {
             marginBottom: '0.35em', fontSize: '0.8em', fontWeight: '700'
@@ -344,6 +347,7 @@ class HudGameBar extends AbstractHud {
 
     _buildAmmo() {
         const block = this._createEl('div', this._cornerStyle({ bottom: '1em', right: '1em' }));
+        block.className = 'wdoom-hud-panel wdoom-hud-ammo';
         block.style.textAlign = 'right';
 
         const label = this._createEl('div', { fontSize: '0.7em', fontWeight: '700', color: '#ccc', letterSpacing: '0.15em' });
@@ -359,6 +363,7 @@ class HudGameBar extends AbstractHud {
 
     _buildKeys() {
         const block = this._createEl('div', this._cornerStyle({ top: '1em', left: '1em' }));
+        block.className = 'wdoom-hud-panel wdoom-hud-keys';
 
         const keysRow = this._createEl('div', { display: 'flex', gap: '0.4em' });
         for (const key of Object.keys(this._profile.hudKeyColors())) {
@@ -440,6 +445,7 @@ class HudGameBar extends AbstractHud {
 
     _buildArms() {
         const block = this._createEl('div', this._cornerStyle({ top: '1em', right: '1em' }));
+        block.className = 'wdoom-hud-panel wdoom-hud-arms';
         block.style.textAlign = 'right';
 
         const panel = this._createEl('div', { display: 'flex', gap: '0.3em', justifyContent: 'flex-end' });

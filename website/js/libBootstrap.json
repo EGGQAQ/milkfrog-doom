@@ -1,5 +1,5 @@
 {
-    "version": "v1.1410",
+    "version": "v1.1412",
     "files": {
         "assets": [
             "/assets/uzdoom/doom/sprite/chip1.png",
@@ -41,7 +41,8 @@
         ],
         "css": [
             "/css/webapp/appMenu.css",
-            "/css/doomMenu.css"
+            "/css/doomMenu.css",
+            "/css/webDoomUi.css"
         ],
         "js": [
             "/js/engine/entity/abstractLoadedEntity.js",
@@ -113,6 +114,8 @@
             "/js/webapp/input/appInputGamepad.js",
             "/js/webapp/input/appInputMouse.js",
             "/js/webapp/input/appInputVirtualGamepad.js",
+            "/js/doom/input/touchController.js",
+            "/js/doom/input/inputManager.js",
             "/js/engine/input/inputGamepad.js",
             "/js/engine/input/inputVirtualGamepad.js",
             "/js/engine/input/inputs.js",
@@ -349,6 +352,7 @@
             "/js/doom/menu/difficultyScreen.js",
             "/js/doom/menu/multiplayerScreen.js",
             "/js/doom/menu/menuNavigator.js",
+            "/js/doom/ui/webDoomUi.js",
             "/js/doom/doomPlayer.js",
             "/js/doom/doomPlayerBody.js",
             "/js/doom/doomPlayerBodies.js",

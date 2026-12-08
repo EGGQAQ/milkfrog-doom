@@ -94,6 +94,13 @@ class DoomSoundSystem {
         return this.applyVolumes();
     }
 
+    unlockAudio() {
+        if (this._engine !== null) {
+            this._engine.unlock();
+        }
+        return this;
+    }
+
     // The interface tones come from no WAD, so a reset (which empties the
     // sample registry) has to put them back.
     _registerUiTones() {

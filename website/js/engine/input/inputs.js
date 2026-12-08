@@ -79,7 +79,15 @@ class Inputs {
 
         this._virtualPadSuppressed = false;
         this._preferredMode        = null;
+        this._lookSensitivity      = 1.0;
         this._selectMode();
+        if (typeof InputManager !== 'undefined') {
+            InputManager.getInstance().onModeHintChange(() => {
+                if (this._preferredMode === null) {
+                    this._selectMode();
+                }
+            });
+        }
         // gamepadconnected fires on the first button press of the pad
         // (anti-fingerprinting), gamepaddisconnected on unplug / BT sleep.
         // Never removed: the single Inputs instance lives as long as the page
@@ -130,7 +138,12 @@ class Inputs {
     }
 
     _applyVirtualPadVisibility() {
-        this._virtualGamepad.setVisible(!this._virtualPadSuppressed && (this.getMode() === 'virtualGamepad'));
+        const isVirtual = (this.getMode() === 'virtualGamepad');
+        this._virtualGamepad.setVisible(!this._virtualPadSuppressed && isVirtual);
+        this._mouse.allowLock(!isVirtual);
+        if (typeof document !== 'undefined' && document.body) {
+            document.body.dataset.inputMode = this._mode;
+        }
     }
 
     /**
@@ -157,17 +170,21 @@ class Inputs {
      * @returns {string[]}
      */
     getAvailableModes() {
-        const touchOnly = this._isTouchOnlyDevice();
-
         return Inputs.MODES.filter((mode) => (
-            ((mode === 'keyboardMouse') && !touchOnly)
-            || ((mode === 'virtualGamepad') && touchOnly)
+            (mode === 'keyboardMouse')
+            || (mode === 'virtualGamepad')
             || ((mode === 'gamepad') && this._gamepad.isAvailable())
         ));
     }
 
     getAutoMode() {
-        return this._autoModeOf(this.getAvailableModes());
+        if (this._gamepad.isAvailable()) {
+            return 'gamepad';
+        }
+        if (typeof InputManager !== 'undefined') {
+            return InputManager.getInstance().getAutoDetectedMode();
+        }
+        return (this._isTouchOnlyDevice() ? 'virtualGamepad' : 'keyboardMouse');
     }
 
     // Name (Gamepad.id) of the detected physical gamepad, active or not, null without one.
@@ -180,6 +197,18 @@ class Inputs {
     setLookInvertY(mode, inverted) {
         if (this._lookInvertY[mode] !== undefined) {
             this._lookInvertY[mode] = (inverted === true);
+        }
+        if (mode === 'virtualGamepad') {
+            this._virtualGamepad.setInvertY(inverted === true);
+        }
+        return this;
+    }
+
+    setLookSensitivity(factor) {
+        this._lookSensitivity = Math.max(0.4, Math.min(2.0, Number(factor) || 1.0));
+        this._virtualGamepad.setLookSensitivity(this._lookSensitivity);
+        if (typeof InputManager !== 'undefined') {
+            InputManager.getInstance().setLookSensitivity(this._lookSensitivity);
         }
         return this;
     }
@@ -326,7 +355,7 @@ class Inputs {
         if (pad !== null) {
             return pad.readButtonAction();
         }
-        return this._keyboard.readAction('action');
+        return (this._keyboard.readAction('action') || this._keyboard.readKey('Space'));
     }
 
     readButtonCrouch() {
@@ -353,11 +382,12 @@ class Inputs {
         // would otherwise go stale and fire a phantom toggle later.
         const mousePause = this._mouse.consumeLockLoss();
         const keyPause   = this._keyboard.readKey('Escape');
+        const uiPause    = ((typeof InputManager !== 'undefined') ? InputManager.getInstance().consumePauseRequest() : false);
         const pad        = this._pad();
         if (pad !== null) {
-            return (pad.readButtonPause() || keyPause || mousePause);
+            return (pad.readButtonPause() || keyPause || mousePause || uiPause);
         }
-        return (keyPause || mousePause);
+        return (keyPause || mousePause || uiPause);
     }
 
     readButtonRun() {
@@ -441,27 +471,39 @@ class Inputs {
     _computeJoy2DeltaX(dt) {
         const pad = this._pad();
         if (pad !== null) {
-            return pad.readJoy2X() * this._stickLookSpeed * dt;
+            if (this._mode === 'virtualGamepad') {
+                const directDx = pad.consumeDirectLookDeltaX();
+                if (directDx !== null) {
+                    return directDx;
+                }
+            }
+            return pad.readJoy2X() * this._stickLookSpeed * dt * this._lookSensitivity;
         }
         // The look keys keep a keyboard fallback (pointer lock is broken in some VMs)
         const keys = this._keyAxis(this._keyboard.readAction('lookRight'), this._keyboard.readAction('lookLeft')) * this._keyLookSpeed * dt;
-        return keys + this._mouse.readDeltaX();
+        return (keys + this._mouse.readDeltaX()) * this._lookSensitivity;
     }
 
     _computeJoy2DeltaY(dt) {
         const factor = ((this._lookInvertY[this._mode] === true) ? -1 : 1);
         const pad = this._pad();
         if (pad !== null) {
-            return pad.readJoy2Y() * this._stickLookSpeed * dt * factor;
+            if (this._mode === 'virtualGamepad') {
+                const directDy = pad.consumeDirectLookDeltaY();
+                if (directDy !== null) {
+                    return directDy;
+                }
+            }
+            return pad.readJoy2Y() * this._stickLookSpeed * dt * factor * this._lookSensitivity;
         }
         const keys = this._keyAxis(this._keyboard.readAction('lookDown'), this._keyboard.readAction('lookUp')) * this._keyLookSpeed * dt;
-        return (keys + this._mouse.readDeltaY()) * factor;
+        return (keys + this._mouse.readDeltaY()) * factor * this._lookSensitivity;
     }
 
     _selectMode() {
         const available = this.getAvailableModes();
 
-        this._mode = ((available.includes(this._preferredMode)) ? this._preferredMode : this._autoModeOf(available));
+        this._mode = ((available.includes(this._preferredMode)) ? this._preferredMode : this.getAutoMode());
         this._applyVirtualPadVisibility();
     }
 

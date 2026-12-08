@@ -32,6 +32,22 @@ class MenuOptionsModal extends AppMenuSettingsModal {
         this._shownDevices   = null;
         this._inGame         = false;
         this._rendererLocked = false;
+        this._onClose        = null;
+    }
+
+    setOnClose(callback) {
+        this._onClose = callback;
+
+        return this;
+    }
+
+    close() {
+        super.close();
+        if (typeof this._onClose === 'function') {
+            const cb = this._onClose;
+            this._onClose = null;
+            cb();
+        }
     }
 
     // Over a running game: the multiplayer settings only apply to the next
@@ -115,6 +131,11 @@ class MenuOptionsModal extends AppMenuSettingsModal {
         });
         AppMenuDom.addValue(device, this._deviceChoiceLabel(this._currentDeviceChoice(inputs), inputs), true);
 
+        const sensDef = doomSettings.getDefinition('controls.look_sensitivity');
+        if (sensDef !== null) {
+            this._addSettingItem(list, sensDef);
+        }
+
         this._shownDevices = this._devicesState(inputs);
         for (const prefix of MenuOptionsModal.SETTING_PREFIXES_BY_MODE[inputs.getMode()]) {
             for (const definition of doomSettings.getDefinitions(prefix)) {
@@ -186,6 +207,9 @@ class MenuOptionsModal extends AppMenuSettingsModal {
     _applySettings() {
         doomSettings.applyToInputs(new Inputs()).applyToTranslator(appTranslator);
         doomSound.applyVolumes();
+        if (typeof WebDoomUi !== 'undefined') {
+            WebDoomUi.getInstance().refreshQualityButton();
+        }
     }
 
     _rebuildsPage(definition) {
