@@ -927,3 +927,46 @@ body[data-input-mode="virtualGamepad"] .wdoom-hud-fps {
         background: rgba(16, 12, 12, 0.92);
     }
 }
+
+/* ==========================================================================
+   7. Lightweight Post-Processing FX Overlay (Vignette / CRT / Damage Flash)
+   ========================================================================== */
+
+.wdoom-postfx-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.wdoom-postfx-layer.has-vignette::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.52) 100%);
+}
+
+.wdoom-postfx-layer.has-crt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(0, 0, 0, 0.24) 0px,
+            rgba(0, 0, 0, 0.24) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.42) 100%);
+    mix-blend-mode: multiply;
+}
+
+.wdoom-damage-flash {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(220, 20, 30, 0.14) 35%, rgba(220, 20, 30, 0.72) 100%);
+    transition: opacity 0.22s ease-out;
+}

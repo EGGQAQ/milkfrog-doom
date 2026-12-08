@@ -3,11 +3,15 @@ class Object3dRendererWebGL extends Object3dRendererBase {
         super();
         this._program          = null;
         this._vbo              = null;
-        this._texCache         = new WeakMap();
+        this._texCacheClassic  = new WeakMap();
+        this._texCacheHd       = new WeakMap();
+        this._anisoInfo        = null;
+        this._anisoChecked     = false;
         this._groupCache       = new WeakMap();       // obj → {version, groups}: draw-state partition, see _groupsFor
         this._vertexData       = new Float32Array(0); // grown on demand, never reallocated per frame
-        this._uploadedTextures = [];                  // to re-filter them on a smoothing toggle
+        this._uploadedTextures = [];                  // classic textures to re-filter on smoothing toggle
         this._appliedSmoothing = null;                // null = no filter applied yet
+        this._appliedHdQuality = true;
         this._loc              = {};
         this._skyProgram       = null;                // built on the first sky frame
         this._skyVbo           = null;
@@ -56,6 +60,7 @@ class Object3dRendererWebGL extends Object3dRendererBase {
         if (!this._program) {
             this._setup(gl);
         }
+        this._appliedHdQuality = (engine.hdQuality !== false);
         this._syncTextureFilter(gl, engine);
         if (engine.bloom !== null) {
             this._bloom.begin(gl, engine);
@@ -323,6 +328,7 @@ class Object3dRendererWebGL extends Object3dRendererBase {
         gl.uniform1f(loc.dsScale,    shading.shadeScale);
         gl.uniform1f(loc.dsRamp,     shading.rampCount);
         gl.uniform1f(loc.dsStrength, shading.strength);
+        gl.uniform1f(loc.hdMode,     ((this._appliedHdQuality) ? 1.0 : 0.0));
 
         for (const group of this._groupsFor(obj)) {
             const vertices = this._ensureVertexData(group.faces.length * 3 * 9);
@@ -488,19 +494,48 @@ class Object3dRendererWebGL extends Object3dRendererBase {
     }
 
     _getTexture(gl, texture) {
-        if (this._texCache.has(texture)) {
-            return this._texCache.get(texture);
+        const useHd = (this._appliedHdQuality && (typeof HdTexturePipeline !== 'undefined'));
+        const cache = (useHd ? this._texCacheHd : this._texCacheClassic);
+        if (cache.has(texture)) {
+            return cache.get(texture);
         }
+        if (!this._anisoChecked) {
+            this._anisoChecked = true;
+            this._anisoInfo    = ((typeof HdTexturePipeline !== 'undefined') ? HdTexturePipeline.getAnisoInfo(gl) : null);
+        }
+
+        const prepared = (useHd
+            ? HdTexturePipeline.getInstance().prepareForWebGL(texture, true)
+            : {width: texture.width, height: texture.height, data: this._premultiply(texture.data)});
+
         const glTexture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, glTexture);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, texture.width, texture.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, this._premultiply(texture.data));
-        this._applyTextureFilter(gl);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, prepared.width, prepared.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, prepared.data);
+
         // Repetition is done by fract() in the shader, so LINEAR filtering
         // cannot bleed across the tile boundary at v=1.0.
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        this._texCache.set(texture, glTexture);
-        this._uploadedTextures.push(glTexture);
+
+        if (useHd) {
+            const pot = (HdTexturePipeline.isPowerOfTwo(prepared.width) && HdTexturePipeline.isPowerOfTwo(prepared.height));
+            if (pot) {
+                gl.generateMipmap(gl.TEXTURE_2D);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+                if (this._anisoInfo !== null) {
+                    gl.texParameterf(gl.TEXTURE_2D, this._anisoInfo.ext.TEXTURE_MAX_ANISOTROPY_EXT, this._anisoInfo.level);
+                }
+            } else {
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            }
+        } else {
+            this._applyTextureFilter(gl);
+            this._uploadedTextures.push(glTexture);
+        }
+
+        cache.set(texture, glTexture);
         return glTexture;
     }
 
@@ -600,6 +635,7 @@ class Object3dRendererWebGL extends Object3dRendererBase {
             uniform float     u_dsVis, u_dsVisMax, u_dsBase, u_dsScale, u_dsRamp, u_dsStrength;
             uniform float     u_coreWhite;
             uniform float     u_glowFar, u_glowFarMax;
+            uniform float     u_hdMode;
             varying vec3 v_color;
             varying vec2 v_uv;
             varying float v_light;
@@ -643,6 +679,16 @@ class Object3dRendererWebGL extends Object3dRendererBase {
                 } else {
                     col = min(lit, vec3(1.0));
                     a   = u_alpha;
+                }
+                // HD dynamic warm muzzle-flash point light (distance-attenuated warm glow
+                // illuminating nearby walls & enemies when firing) + subtle HD contrast richness.
+                if (u_hdMode > 0.5) {
+                    if (u_lightBoost > 0.01) {
+                        float muzzleAtten = 1.0 / (1.0 + 0.08 * v_depth * v_depth);
+                        vec3 warmGlow = vec3(1.0, 0.70, 0.34) * (u_lightBoost * 2.4 * muzzleAtten);
+                        col = min(col + (t.rgb * warmGlow), vec3(1.0));
+                    }
+                    col = clamp((col - 0.5) * 1.07 + 0.5, 0.0, 1.0);
                 }
                 // Bloom: the core of a glowing face goes towards white, its halo keeps the colour (0 = off).
                 col = col + (vec3(1.0) - col) * u_coreWhite;
@@ -696,6 +742,7 @@ class Object3dRendererWebGL extends Object3dRendererBase {
             coreWhite:  gl.getUniformLocation(this._program, 'u_coreWhite'),
             glowFar:    gl.getUniformLocation(this._program, 'u_glowFar'),
             glowFarMax: gl.getUniformLocation(this._program, 'u_glowFarMax'),
+            hdMode:     gl.getUniformLocation(this._program, 'u_hdMode'),
         };
 
         this._vbo = gl.createBuffer();

@@ -36,6 +36,9 @@ class DoomPresentation {
         this._noticeEl           = null;
         this._depthShadingOn     = null;   // last states pushed to the engine (null = never)
         this._texSmoothingOn     = null;
+        this._hdQualityOn        = null;
+        this._bloomOn            = null;
+        this._lastPlayerHealth   = null;
         this._fov                = WadConstants.PLAYER_FOV;
         this._fovUntickedMs      = 0;
         this._hudWasDown         = false;
@@ -98,6 +101,10 @@ class DoomPresentation {
         this._levelInfo          = levelInfo;
         this._fov                = WadConstants.PLAYER_FOV;
         this._fovUntickedMs      = 0;
+        this._lastPlayerHealth   = player.getUser().getEnergy();
+        if (typeof CustomEnemyManager !== 'undefined') {
+            CustomEnemyManager.getInstance().resetLevelCache();
+        }
         this._buildDisplay();
 
         return this;
@@ -161,6 +168,8 @@ class DoomPresentation {
         // Forces every setting to be pushed onto the fresh engine.
         this._depthShadingOn = null;
         this._texSmoothingOn = null;
+        this._hdQualityOn    = null;
+        this._bloomOn        = null;
         this._applyDisplaySettings();
 
         this._hud = new HudDoom(this._engine)
@@ -364,14 +373,27 @@ class DoomPresentation {
 
     // Read every frame so a change from the pause options applies live.
     _applyDisplaySettings() {
+        const isHd = doomSettings.isHdQuality();
+        this._hdQualityOn = DoomPresentation._pushSetting(
+            this._hdQualityOn,
+            isHd,
+            (on) => this._engine.setHdQuality(on));
         this._depthShadingOn = DoomPresentation._pushSetting(
             this._depthShadingOn,
-            doomSettings.getDisplayDistanceShading(),
+            (isHd ? doomSettings.getDisplayDistanceShading() : true),
             (on) => this._engine.setDepthShading(((on) ? WadConstants.lightDiminishParams() : null)));
         this._texSmoothingOn = DoomPresentation._pushSetting(
             this._texSmoothingOn,
-            doomSettings.getDisplayTextureSmoothing(),
+            (isHd ? doomSettings.getDisplayTextureSmoothing() : false),
             (on) => this._engine.setTextureSmoothing(on));
+        const wantBloom = (isHd && doomSettings.getDisplayBloom());
+        this._bloomOn = DoomPresentation._pushSetting(
+            this._bloomOn,
+            wantBloom,
+            (on) => this._engine.setBloom(on ? {strength: 0.72, coreWhite: 0.25} : null));
+        if (typeof WebDoomUi !== 'undefined') {
+            WebDoomUi.getInstance().syncPostEffects(isHd && doomSettings.getDisplayVignette(), doomSettings.getDisplayCrtFilter());
+        }
     }
 
     static _pushSetting(current, wanted, apply) {
@@ -381,11 +403,21 @@ class DoomPresentation {
         return wanted;
     }
 
-    // Night vision (light visor / torch) and the muzzle flash extralight.
+    // Night vision (light visor / torch), muzzle flash extralight, and red damage screen pulse.
     _pushEffectDisplay() {
-        this._engine.setLightOverride(((this._player.getUser().isEffectVisible('light'))
+        const user = this._player.getUser();
+        this._engine.setLightOverride(((user.isEffectVisible('light'))
             ? WadConstants.NIGHT_VISION_LIGHT : null));
         this._engine.setLightBoost(this._player.getWeaponView().getExtraLight() * WadConstants.WEAPON_FLASH_LIGHT_STEP);
+
+        const hp = user.getEnergy();
+        if ((this._lastPlayerHealth !== null) && (hp < this._lastPlayerHealth)) {
+            const drop = this._lastPlayerHealth - hp;
+            if (typeof WebDoomUi !== 'undefined') {
+                WebDoomUi.getInstance().triggerDamageFlash(Math.min(1, 0.35 + drop / 35));
+            }
+        }
+        this._lastPlayerHealth = hp;
     }
 
     // Borrowed from ZDoom (cvar telezoom): a teleport arrival widens the FOV,

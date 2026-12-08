@@ -21,10 +21,14 @@ class WebDoomUi {
         this._toastEl          = null;
         this._toastTimer       = null;
         this._portraitGuardEl  = null;
+        this._fxLayerEl        = null;
+        this._damageFlashEl    = null;
+        this._damageTimer      = null;
         this._selectedSkill    = MenuNavigator.DEFAULT_SKILL;
         this._launching        = false;
 
         this._installPortraitGuard();
+        this._installPostFxLayer();
     }
 
     static getInstance() {
@@ -110,6 +114,7 @@ class WebDoomUi {
             this._topbarEl     = null;
             this._qualityBtnEl = null;
         }
+        this.syncPostEffects(false, false);
     }
 
     setInGameBarVisible(visible) {
@@ -147,13 +152,36 @@ class WebDoomUi {
         }, 1800);
     }
 
+    syncPostEffects(vignetteOn, crtOn) {
+        if (this._fxLayerEl === null) {
+            return;
+        }
+        this._fxLayerEl.classList.toggle('has-vignette', vignetteOn === true);
+        this._fxLayerEl.classList.toggle('has-crt', crtOn === true);
+    }
+
+    triggerDamageFlash(intensity = 0.65) {
+        if (this._damageFlashEl === null) {
+            return;
+        }
+        this._damageFlashEl.style.opacity = String(Math.max(0.25, Math.min(0.85, intensity)));
+        if (this._damageTimer !== null) {
+            clearTimeout(this._damageTimer);
+        }
+        this._damageTimer = setTimeout(() => {
+            if (this._damageFlashEl !== null) {
+                this._damageFlashEl.style.opacity = '0';
+            }
+        }, 160);
+    }
+
     // --- Internal ---
 
     _onToggleQuality() {
         const next = doomSettings.toggleQualityMode();
         this.refreshQualityButton();
         this.showToast(next === DoomSettings.QUALITY_HD
-            ? '已切换：高清增强画质（平滑光影）'
+            ? '已切换：HD 高清增强（2x超分 · 各向异性 · 动态光影）'
             : '已切换：1993 经典像素画质');
     }
 
@@ -338,6 +366,20 @@ class WebDoomUi {
         });
         document.body.appendChild(guard);
         this._portraitGuardEl = guard;
+    }
+
+    _installPostFxLayer() {
+        if ((typeof document === 'undefined') || !document.body || (this._fxLayerEl !== null)) {
+            return;
+        }
+        const fx = document.createElement('div');
+        fx.className = 'wdoom-postfx-layer';
+        const dmg = document.createElement('div');
+        dmg.className = 'wdoom-damage-flash';
+        fx.appendChild(dmg);
+        document.body.appendChild(fx);
+        this._fxLayerEl     = fx;
+        this._damageFlashEl = dmg;
     }
 }
 

@@ -11,6 +11,12 @@ function loadApp()
     doomImageAssets.load();
     doomFinaleTexts.load();
     doomLevelPatches.load();
+    if (typeof HdTexturePipeline !== 'undefined') {
+        HdTexturePipeline.getInstance().loadOverrides();
+    }
+    if (typeof CustomEnemyManager !== 'undefined') {
+        CustomEnemyManager.getInstance().load();
+    }
 
     AppMenuSound.setPlayer((event) => doomSound.playUi('menu/' + event));
 

@@ -189,7 +189,14 @@ class WadTextureBank {
 
     _register(key, name, image) {
         const index = this._texList.length;
-        const loaderId = loader.textures().loadFromData(null, image);
+        const override = ((typeof HdTexturePipeline !== 'undefined') ? HdTexturePipeline.getInstance().getOverride(name) : null);
+        const loaderId = loader.textures().loadFromData(null, (override ?? image));
+        if (override !== null) {
+            const texObj = loader.textures().get(loaderId);
+            if (texObj) {
+                texObj._isCustomHd = true;
+            }
+        }
         this._texList.push({name: name, loaderId: loaderId, width: image.width, height: image.height});
         this._texIndex[key] = index;
 

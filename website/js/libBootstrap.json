@@ -1,5 +1,5 @@
 {
-    "version": "v1.1412",
+    "version": "v1.1413",
     "files": {
         "assets": [
             "/assets/uzdoom/doom/sprite/chip1.png",
@@ -103,6 +103,8 @@
             "/js/engine/renderer/object3dRendererFull.js",
             "/js/engine/renderer/object3dRendererFlat.js",
             "/js/engine/renderer/webgl/bloom.js",
+            "/js/doom/render/hdTexturePipeline.js",
+            "/js/doom/render/customEnemyManager.js",
             "/js/engine/renderer/object3dRendererWebGL.js",
             "/js/engine/renderer/object3dRendererList.js",
             "/js/engine/engine3d.js",

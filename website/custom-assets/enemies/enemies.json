@@ -1,0 +1,32 @@
+{
+    "_comment": "自定义敌人魔改配置表：键名为 DOOM 怪物 4 字母精灵代号（POSS=僵尸兵, SPOS=霰弹兵, TROO=小鬼）。只需提供 1 张 idle 透明背景 PNG 即可自动补全所有朝向与受击/死亡动效；也可按需填写 attack / pain / death 状态图。",
+    "enemies": {
+        "POSS": {
+            "name": "赛博突击兵（替换僵尸兵）",
+            "idle": "cyber_zombie.png",
+            "attack": null,
+            "pain": null,
+            "death": null,
+            "scale": 1.06,
+            "offsetY": 0.0
+        },
+        "SPOS": {
+            "name": "黑曜石重装兵（替换霰弹兵）",
+            "idle": "neon_sergeant.png",
+            "attack": null,
+            "pain": null,
+            "death": null,
+            "scale": 1.08,
+            "offsetY": 0.0
+        },
+        "TROO": {
+            "name": "暗紫烈焰恶魔（替换小鬼）",
+            "idle": "phantom_imp.png",
+            "attack": null,
+            "pain": null,
+            "death": null,
+            "scale": 1.06,
+            "offsetY": 0.0
+        }
+    }
+}

@@ -17,6 +17,7 @@ class Engine3d {
         this.instanceScale    = 1;    // billboard vertical squash of the instance being drawn
         this.instanceDepthBias = 0;   // depth pulled towards the camera of the instance being drawn (WebGL)
         this.textureSmoothing = true; // texture filter: smoothed, or raw texels
+        this.hdQuality        = true; // HD 2x edge-sharpen upscaling + anisotropic filtering + warm muzzle light
         this.viewYaw          = 0;    // cached in setCamera for the sky pass
         this.viewPitch        = 0;
         this.viewRoll         = 0;    // camera lean, for a sky that follows it
@@ -137,6 +138,13 @@ class Engine3d {
     // WebGL only: the CPU renderers always sample the nearest texel.
     setTextureSmoothing(smooth) {
         this.textureSmoothing = smooth;
+        return this;
+    }
+
+    // WebGL only: enables real-time 2x edge-sharpen upscaling, anisotropic
+    // filtering and dynamic warm muzzle light.
+    setHdQuality(hd) {
+        this.hdQuality = (hd === true);
         return this;
     }
 

@@ -1214,6 +1214,34 @@ class DoomTranslations {
                 es: 'Efectos de agua',
                 zh: '水面波纹特效'
             },
+            'settings.display.bloom': {
+                fr: 'Lueur douce (Bloom)',
+                en: 'Soft bloom glow',
+                it: 'Bagliore morbido (Bloom)',
+                es: 'Resplandor suave (Bloom)',
+                zh: '柔和泛光（Bloom）'
+            },
+            'settings.display.vignette': {
+                fr: 'Vignettage atmosphérique',
+                en: 'Atmospheric vignette',
+                it: 'Vignettatura atmosferica',
+                es: 'Viñeta atmosférica',
+                zh: '氛围边缘暗角'
+            },
+            'settings.display.crtFilter': {
+                fr: 'Filtre CRT rétro',
+                en: 'Retro CRT scanlines',
+                it: 'Filtro CRT retrò',
+                es: 'Filtro CRT retro',
+                zh: '复古 CRT 扫描线滤镜'
+            },
+            'settings.display.customEnemies': {
+                fr: 'Ennemis personnalisés',
+                en: 'Custom modded enemies',
+                it: 'Nemici personalizzati',
+                es: 'Enemigos personalizados',
+                zh: '启用自定义魔改敌人'
+            },
             'settings.game.fallDamage': {
                 fr: 'Dégâts de chute',
                 en: 'Fall damage',

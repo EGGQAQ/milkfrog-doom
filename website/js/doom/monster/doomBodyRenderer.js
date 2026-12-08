@@ -26,14 +26,57 @@ class DoomBodyRenderer {
         for (const view of this._views) {
             let shown = this._shown.get(view);
             if (shown === undefined) {
-                shown = {objId: null, light: null, litSi: null, litBright: false, offset: false};
+                shown = {objId: null, light: null, litSi: null, litBright: false, offset: false, custom: false};
                 this._shown.set(view, shown);
+            }
+            const custom = ((typeof CustomEnemyManager !== 'undefined' && !view.isCrushed() && (view.getPlayerId() === null))
+                ? CustomEnemyManager.getInstance().resolveView(view)
+                : null);
+
+            if (custom !== null) {
+                this._drawCustom(view, shown, custom);
+                continue;
+            }
+            if (shown.custom) {
+                shown.custom = false;
+                shown.light  = null;
+                view.getInstance().setRenderRoll(0);
             }
             this._drawObject(view, shown, viewer);
             this._drawLight(view, shown);
             this._drawOffset(view, shown);
             view.getInstance().setRenderScale(view.getRenderScale());
         }
+    }
+
+    _drawCustom(view, shown, custom) {
+        const inst = view.getInstance();
+        shown.custom = true;
+        if (custom.objId !== shown.objId) {
+            inst.setObject(custom.objId);
+            shown.objId = custom.objId;
+        }
+        // Ambient sector lighting + distance fog + procedural hit-flash / death darken
+        const baseLight = (view.isBright() ? 1 : this._sectorLight.lightOf(view.getSector()));
+        const finalLight = Math.min(1.8, Math.max(0.08, baseLight * custom.lightMul + custom.lightBoost));
+        if (finalLight !== shown.light) {
+            shown.light = finalLight;
+            inst.setRenderLight(finalLight);
+        }
+        // Combine glide offset with procedural hit-recoil shake
+        const offset = view.getRenderOffset();
+        const ox = ((offset !== null) ? offset[0] : 0) + custom.shakeX;
+        const oy = ((offset !== null) ? offset[1] : 0);
+        const oz = ((offset !== null) ? offset[2] : 0) + custom.shakeZ;
+        if ((offset !== null) || (custom.shakeX !== 0) || (custom.shakeZ !== 0)) {
+            inst.setRenderOffset(ox, oy, oz);
+            shown.offset = true;
+        } else if (shown.offset) {
+            inst.clearRenderOffset();
+            shown.offset = false;
+        }
+        inst.setRenderScale(view.getRenderScale() * custom.scaleMul);
+        inst.setRenderRoll(custom.roll);
     }
 
     // A frame with no prebuilt view keeps the object already shown.

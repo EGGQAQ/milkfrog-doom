@@ -62,6 +62,13 @@ class DoomSettings extends AppSettings {
         return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -';
     }
 
+    static get DEFAULT_BLOOM_ENABLED() {
+        // Mobile performance guard: disable heavy full-screen bloom by default on touch devices
+        const isMobile = ((typeof window !== 'undefined') && window.matchMedia
+            && (window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0)));
+        return !isMobile;
+    }
+
     static get DEFINITIONS() {
         return [
             {key: 'display.language',             nameCode: 'settings.display.language',           type: 'list', default: 'zh', values: [{code: 'zh', label: '简体中文'}, {code: 'en', label: 'English'}, {code: 'fr', label: 'Français'}, {code: 'it', label: 'Italiano'}, {code: 'es', label: 'Español'}]},
@@ -73,6 +80,10 @@ class DoomSettings extends AppSettings {
             {key: 'display.texture_smoothing',    nameCode: 'settings.display.textureSmoothing',   type: 'bool', default: true},
             // Read when a level is built: a change shows from the next load on.
             {key: 'display.water_effects',        nameCode: 'settings.display.waterEffects',       type: 'bool', default: true},
+            {key: 'display.bloom',                nameCode: 'settings.display.bloom',              type: 'bool', default: DoomSettings.DEFAULT_BLOOM_ENABLED},
+            {key: 'display.vignette',             nameCode: 'settings.display.vignette',           type: 'bool', default: true},
+            {key: 'display.crt_filter',           nameCode: 'settings.display.crtFilter',          type: 'bool', default: false},
+            {key: 'display.custom_enemies',       nameCode: 'settings.display.customEnemies',      type: 'bool', default: true},
             {key: 'display.show_fps',             nameCode: 'settings.display.showFps',            type: 'bool', default: true},
             // None of these exists in vanilla: fall damage stays off to match it,
             // jumping and crouching are on since they cost nothing when unused.
@@ -265,6 +276,22 @@ class DoomSettings extends AppSettings {
 
     getDisplayWaterEffects() {
         return (this.get('display.water_effects') === true);
+    }
+
+    getDisplayBloom() {
+        return (this.get('display.bloom') === true);
+    }
+
+    getDisplayVignette() {
+        return (this.get('display.vignette') === true);
+    }
+
+    getDisplayCrtFilter() {
+        return (this.get('display.crt_filter') === true);
+    }
+
+    getDisplayCustomEnemies() {
+        return (this.get('display.custom_enemies') === true);
     }
 
     getGameFallDamage() {
