@@ -507,7 +507,7 @@ class DoomSoundSystem {
             return Promise.resolve(this._customBgmBuffer);
         }
         if (this._customBgmPromise === null) {
-            const url = DoomSoundSystem.CUSTOM_BGM_URL + '?swBypass=1';
+            const url = DoomSoundSystem.CUSTOM_BGM_URL + '?swBypass=1&v=2';
             this._customBgmPromise = fetch(url)
                 .then((response) => {
                     if (!response.ok) {
