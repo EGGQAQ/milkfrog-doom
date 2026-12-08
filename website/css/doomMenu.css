@@ -39,7 +39,7 @@
 .doom-menu-tally-label,
 .doom-menu-tally-time-value,
 .doom-menu-tally-value {
-    font-family: "Oswald", "Arial Narrow", sans-serif;
+    font-family: "Oswald", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Arial Narrow", sans-serif;
 }
 
 /* --- Brand, header (same identity as the loading screen) --- */

@@ -122,6 +122,7 @@ class AppTranslator {
 }
 
 AppTranslator.LOCALES = {
+    zh: 'zh-CN',
     en: 'en-GB',
     fr: 'fr-FR',
     it: 'it-IT',

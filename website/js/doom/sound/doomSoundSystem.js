@@ -33,6 +33,7 @@ class DoomSoundSystem {
     // Vendored OPL synthesizer files (AudioWorklet processor + wasm core).
     static LIBADLMIDI_PROCESSOR_URL = '/lib/libadlmidi/libadlmidi.dosbox.slim.processor.js';
     static LIBADLMIDI_WASM_URL      = '/lib/libadlmidi/libadlmidi.dosbox.slim.core.wasm';
+    static CUSTOM_BGM_URL           = './custom-assets/audio/custom-bgm.mp3';
 
     // Logical menu event → tone: navigation and value adjust share the
     // discreet tick, validations the brighter one, back/close the lower one.
@@ -64,6 +65,11 @@ class DoomSoundSystem {
         this._profile            = null;
         this._wadFile            = null;
         this._sequences          = null;
+        this._customBgmBuffer    = null;
+        this._customBgmPromise   = null;
+        this._customBgmSource    = null;
+        this._customBgmFailed    = false;
+        this._customBgmWanted    = false;
     }
 
     // Idempotent — called on every menu boot (the navigator is recreated):
@@ -79,6 +85,9 @@ class DoomSoundSystem {
                 appBootstrap.buildUrl(DoomSoundSystem.LIBADLMIDI_PROCESSOR_URL),
                 appBootstrap.buildUrl(DoomSoundSystem.LIBADLMIDI_WASM_URL)
             ));
+            this._engine.onRunning(() => {
+                this._syncCustomBgm();
+            });
             this._registerUiTones();
         }
 
@@ -105,6 +114,7 @@ class DoomSoundSystem {
         this._engine.setMusicVolume(doomSettings.getSoundVolumeMusic());
         this._engine.setEffectsVolume(doomSettings.getSoundVolumeEffects());
         this._music.setVolumeGate(doomSettings.getSoundVolumeMusic());
+        this._applyDesiredMusic();
 
         return this;
     }
@@ -205,6 +215,7 @@ class DoomSoundSystem {
         this._samples.reset();
         this._registerUiTones();
         this._music.stop().setBank(null);
+        this._stopCustomBgm();
         this._tracks.reset();
         this._desiredMusic       = null;
         this._wadFile            = null;
@@ -401,6 +412,7 @@ class DoomSoundSystem {
 
     stopMusic() {
         this._desiredMusic = null;
+        this._stopCustomBgm();
         if (this._music !== null) {
             this._music.stop();
         }
@@ -416,7 +428,18 @@ class DoomSoundSystem {
     }
 
     _applyDesiredMusic() {
-        if ((this._music === null) || (this._wadFile === null) || (this._desiredMusic === null)) {
+        if ((this._music === null) || (this._desiredMusic === null)) {
+            this._stopCustomBgm();
+            return this;
+        }
+        if (this._shouldUseCustomBgm()) {
+            this._music.stop();
+            this._customBgmWanted = true;
+            this._syncCustomBgm();
+            return this;
+        }
+        this._stopCustomBgm();
+        if (this._wadFile === null) {
             return this;
         }
         const desired = this._desiredMusic;
@@ -437,6 +460,96 @@ class DoomSoundSystem {
         }
 
         return this;
+    }
+
+    _shouldUseCustomBgm() {
+        return (!this._customBgmFailed && (typeof doomSettings !== 'undefined') && doomSettings.getSoundCustomBgm());
+    }
+
+    _syncCustomBgm() {
+        if (this._engine === null) {
+            return;
+        }
+        const audible = ((typeof doomSettings === 'undefined') || (doomSettings.getSoundVolumeMusic() > 0));
+        if (!this._customBgmWanted || !this._shouldUseCustomBgm() || !audible) {
+            this._stopCustomBgmNode();
+            return;
+        }
+        if (this._customBgmSource !== null) {
+            return;
+        }
+        this._loadCustomBgm().then((buffer) => {
+            if ((buffer === null) || !this._customBgmWanted || !this._shouldUseCustomBgm()) {
+                return;
+            }
+            if ((this._customBgmSource !== null) || !this._engine.isRunning()) {
+                return;
+            }
+            if ((typeof doomSettings !== 'undefined') && (doomSettings.getSoundVolumeMusic() <= 0)) {
+                return;
+            }
+            const source = this._engine.getContext().createBufferSource();
+            source.buffer = buffer;
+            source.loop   = true;
+            source.connect(this._engine.getMusicBus());
+            source.onended = () => {
+                if (this._customBgmSource === source) {
+                    this._customBgmSource = null;
+                }
+            };
+            source.start(0);
+            this._customBgmSource = source;
+        });
+    }
+
+    _loadCustomBgm() {
+        if (this._customBgmBuffer !== null) {
+            return Promise.resolve(this._customBgmBuffer);
+        }
+        if (this._customBgmPromise === null) {
+            const url = DoomSoundSystem.CUSTOM_BGM_URL + '?swBypass=1';
+            this._customBgmPromise = fetch(url)
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+                    return response.arrayBuffer();
+                })
+                .then((bytes) => this._engine.getContext().decodeAudioData(bytes))
+                .then((buffer) => {
+                    this._customBgmBuffer = buffer;
+                    return buffer;
+                })
+                .catch((error) => {
+                    console.warn('DoomSoundSystem - unable to load custom BGM [' + DoomSoundSystem.CUSTOM_BGM_URL + ']: ' + error.message);
+                    this._customBgmFailed  = true;
+                    this._customBgmPromise = null;
+                    this._applyDesiredMusic();
+                    return null;
+                });
+        }
+        return this._customBgmPromise;
+    }
+
+    _stopCustomBgm() {
+        this._customBgmWanted = false;
+        this._stopCustomBgmNode();
+    }
+
+    _stopCustomBgmNode() {
+        if (this._customBgmSource === null) {
+            return;
+        }
+        const source = this._customBgmSource;
+        this._customBgmSource = null;
+        try {
+            source.stop();
+        } catch {
+        }
+        try {
+            source.disconnect();
+        } catch {
+        }
     }
 
     // First candidate lump with a recognized music magic wins; its bytes are

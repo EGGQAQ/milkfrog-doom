@@ -53,7 +53,7 @@ class DoomSettings extends AppSettings {
 
     static get DEFINITIONS() {
         return [
-            {key: 'display.language',             nameCode: 'settings.display.language',           type: 'list', default: 'en', values: [{code: 'en', label: 'English'}, {code: 'fr', label: 'Français'}, {code: 'it', label: 'Italiano'}, {code: 'es', label: 'Español'}]},
+            {key: 'display.language',             nameCode: 'settings.display.language',           type: 'list', default: 'zh', values: [{code: 'zh', label: '简体中文'}, {code: 'en', label: 'English'}, {code: 'fr', label: 'Français'}, {code: 'it', label: 'Italiano'}, {code: 'es', label: 'Español'}]},
             // Codes must match the keys of Object3dRendererList.
             {key: 'display.renderer',             nameCode: 'settings.display.renderer',           type: 'list', default: 'webgl', values: [{code: 'webgl', label: 'WebGL'}, {code: 'full', labelCode: 'value.renderer.softwareTextured'}, {code: 'flat', labelCode: 'value.renderer.softwareFlat'}, {code: 'fast', labelCode: 'value.renderer.softwareWireframe'}]},
             {key: 'display.crosshair',            nameCode: 'settings.display.crosshair',          type: 'bool', default: true},
@@ -78,6 +78,7 @@ class DoomSettings extends AppSettings {
             // 100 % is the UZDoom default (snd_sfxvolume / snd_musicvolume).
             {key: 'sound.volume_music',           nameCode: 'settings.sound.volumeMusic',          type: 'list', default: '100', values: DoomSettings.VOLUME_VALUES},
             {key: 'sound.volume_effects',         nameCode: 'settings.sound.volumeEffects',        type: 'list', default: '100', values: DoomSettings.VOLUME_VALUES},
+            {key: 'sound.custom_bgm',             nameCode: 'settings.sound.customBgm',            type: 'bool', default: true},
             // Codes must match Inputs.MODES; the Controls page offers the available ones only.
             {key: 'controls.device',              nameCode: 'settings.controls.device',            type: 'list', default: DoomSettings.DEVICE_AUTO, values: [{code: DoomSettings.DEVICE_AUTO, labelCode: 'device.auto'}, {code: 'keyboardMouse', labelCode: 'device.keyboardMouse'}, {code: 'gamepad', labelCode: 'device.gamepad'}, {code: 'virtualGamepad', labelCode: 'device.virtualPad'}]},
             {key: 'pad.y_inverse',                nameCode: 'settings.pad.yInverse',               type: 'bool', default: false},
@@ -247,6 +248,10 @@ class DoomSettings extends AppSettings {
 
     getSoundVolumeEffects() {
         return this.getPercent('sound.volume_effects');
+    }
+
+    getSoundCustomBgm() {
+        return (this.get('sound.custom_bgm') === true);
     }
 
     getMultiplayerNickname() {

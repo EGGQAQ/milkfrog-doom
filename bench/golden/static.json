@@ -1,18 +1,19 @@
 {
   "translations/catalog": {
-    "keys": 306,
+    "keys": 307,
     "languages": [
       "en",
       "es",
       "fr",
-      "it"
+      "it",
+      "zh"
     ],
     "missing": [],
     "placeholders": [],
     "duplicates": []
   },
   "translations/usage": {
-    "codes": 207,
+    "codes": 208,
     "unresolved": [],
     "orphans": []
   },

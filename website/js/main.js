@@ -6,7 +6,7 @@ function loadApp()
     appTranslator.addCatalog(AppMenuTranslations.CATALOG)
         .addCatalog(DoomTranslations.CATALOG)
         .setFallbackLanguage('en')
-        .setLanguage('en');
+        .setLanguage('zh');
 
     doomImageAssets.load();
     doomFinaleTexts.load();
