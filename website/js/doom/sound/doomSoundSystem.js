@@ -340,10 +340,11 @@ class DoomSoundSystem {
             return null;
         }
         const {resolved, sample} = entry;
-        const attenuation = (options.attenuation ?? WadConstants.SOUND_ATTN.norm);
+        const gainBoost   = (resolved.gainBoost ?? 1.0);
+        const attenuation = (options.attenuation ?? WadConstants.SOUND_ATTN.norm) * (resolved.attenuationMul ?? 1.0);
         const params      = this._listener.gainAndPanFor(origin, attenuation);
         const handle      = this._effectPlayer.play(sample, {
-            gain:       params.gain,
+            gain:       params.gain * gainBoost,
             pan:        params.pan,
             pitch:      (resolved.customPitch ?? DoomSoundListener.pitchFor(resolved.pitch ?? this._pitchRange)),
             loop:       (options.loop === true),
@@ -355,7 +356,12 @@ class DoomSoundSystem {
             replaceKey: (options.replaceKey ?? null)
         });
         if ((handle !== null) && (origin !== null) && (attenuation !== 0)) {
-            this._positionalChannels.push({handle: handle, origin: origin, attenuation: attenuation});
+            this._positionalChannels.push({
+                handle:      handle,
+                origin:      origin,
+                attenuation: attenuation,
+                gainBoost:   gainBoost
+            });
         }
 
         return handle;
@@ -413,7 +419,7 @@ class DoomSoundSystem {
                 continue;
             }
             const params = this._listener.gainAndPanFor(entry.origin, entry.attenuation);
-            entry.handle.setGain(params.gain);
+            entry.handle.setGain(params.gain * (entry.gainBoost ?? 1.0));
             entry.handle.setPan(params.pan);
         }
 
@@ -668,14 +674,17 @@ class DoomSoundSystem {
         const pickedKey = ready[Math.floor(Math.random() * ready.length)];
         const sample    = this._customMonsterSfx.get(pickedKey);
         const jitter    = 0.96 + (Math.random() * 0.08);
+        const isLaugh   = pickedKey.startsWith('laugh_');
         return {
             resolved: {
-                lump:        'CUSTOM_NAILONG_' + pickedKey,
-                pitch:       null,
-                customPitch: spec.pitch * jitter,
-                limit:       spec.limit,
-                limitRange:  256,
-                singular:    false
+                lump:           'CUSTOM_NAILONG_' + pickedKey,
+                pitch:          null,
+                customPitch:    spec.pitch * jitter,
+                gainBoost:      (isLaugh ? 2.15 : 1.45),
+                attenuationMul: (isLaugh ? 0.62 : 0.72),
+                limit:          spec.limit,
+                limitRange:     256,
+                singular:       false
             },
             sample: sample
         };
