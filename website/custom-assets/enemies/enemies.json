@@ -1,9 +1,9 @@
 {
-    "_comment": "自定义敌人魔改配置表：键名为 DOOM 怪物 4 字母精灵代号（POSS=僵尸兵, SPOS=霰弹兵, TROO=小鬼）。只需提供 1 张 idle 透明背景 PNG 即可自动补全所有朝向与受击/死亡动效；也可按需填写 attack / pain / death 状态图。",
+    "_comment": "Web-DOOM HD 自定义敌人魔改配置表（奶蛙军团全套 E1 替换）：键名为 DOOM 怪物 4 字母精灵代号（POSS=僵尸兵, SPOS=霰弹兵, TROO=小恶魔, SARG=粉红/隐形恶魔, BOSS=地狱男爵）。只需提供 1 张 idle 透明背景 PNG 即可自动补全 8 朝向与攻击/受击/死亡程序化动效。",
     "enemies": {
         "POSS": {
-            "name": "赛博突击兵（替换僵尸兵）",
-            "idle": "cyber_zombie.png",
+            "name": "呆滞新兵蛙（替换僵尸士兵）",
+            "idle": "nailong_poss.png",
             "attack": null,
             "pain": null,
             "death": null,
@@ -11,8 +11,8 @@
             "offsetY": 0.0
         },
         "SPOS": {
-            "name": "黑曜石重装兵（替换霰弹兵）",
-            "idle": "neon_sergeant.png",
+            "name": "狂笑霰弹教官蛙（替换霰弹枪中士）",
+            "idle": "nailong_spos.png",
             "attack": null,
             "pain": null,
             "death": null,
@@ -20,12 +20,30 @@
             "offsetY": 0.0
         },
         "TROO": {
-            "name": "暗紫烈焰恶魔（替换小鬼）",
-            "idle": "phantom_imp.png",
+            "name": "烈焰哪吒蛙（替换小恶魔 Imp）",
+            "idle": "nailong_troo.png",
             "attack": null,
             "pain": null,
             "death": null,
-            "scale": 1.06,
+            "scale": 1.08,
+            "offsetY": 0.0
+        },
+        "SARG": {
+            "name": "四足粉红咬人蛙（替换粉红/隐形恶魔）",
+            "idle": "nailong_sarg.png",
+            "attack": null,
+            "pain": null,
+            "death": null,
+            "scale": 1.12,
+            "offsetY": 0.0
+        },
+        "BOSS": {
+            "name": "狐面妖王蛙（替换地狱男爵 Baron）",
+            "idle": "nailong_boss.png",
+            "attack": null,
+            "pain": null,
+            "death": null,
+            "scale": 1.15,
             "offsetY": 0.0
         }
     }
