@@ -1,49 +1,54 @@
 {
-    "_comment": "Web-DOOM HD 自定义敌人魔改配置表（奶蛙军团全套 E1 替换）：键名为 DOOM 怪物 4 字母精灵代号（POSS=僵尸兵, SPOS=霰弹兵, TROO=小恶魔, SARG=粉红/隐形恶魔, BOSS=地狱男爵）。只需提供 1 张 idle 透明背景 PNG 即可自动补全 8 朝向与攻击/受击/死亡程序化动效。",
+    "_comment": "Web-DOOM HD 复古 1993 像素风多帧动画敌人配置表（E1 全套奶蛙军团）：支持 walk(行走循环) / attack(开火爆发) / pain(受击飙血) / death([跪倒, 趴地尸体]) 真逐帧动画。",
     "enemies": {
         "POSS": {
             "name": "呆滞新兵蛙（替换僵尸士兵）",
-            "idle": "nailong_poss.png",
-            "attack": null,
-            "pain": null,
-            "death": null,
+            "idle": "nailong_poss_walk1.png",
+            "walk": ["nailong_poss_walk1.png", "nailong_poss_walk2.png"],
+            "attack": "nailong_poss_attack.png",
+            "pain": "nailong_poss_pain.png",
+            "death": ["nailong_poss_dying.png", "nailong_poss_dead.png"],
             "scale": 1.06,
             "offsetY": 0.0
         },
         "SPOS": {
             "name": "狂笑霰弹教官蛙（替换霰弹枪中士）",
-            "idle": "nailong_spos.png",
-            "attack": null,
-            "pain": null,
-            "death": null,
+            "idle": "nailong_spos_walk1.png",
+            "walk": ["nailong_spos_walk1.png", "nailong_spos_walk2.png"],
+            "attack": "nailong_spos_attack.png",
+            "pain": "nailong_spos_pain.png",
+            "death": ["nailong_spos_dying.png", "nailong_spos_dead.png"],
             "scale": 1.08,
             "offsetY": 0.0
         },
         "TROO": {
             "name": "烈焰哪吒蛙（替换小恶魔 Imp）",
-            "idle": "nailong_troo.png",
-            "attack": null,
-            "pain": null,
-            "death": null,
+            "idle": "nailong_troo_walk1.png",
+            "walk": ["nailong_troo_walk1.png", "nailong_troo_walk2.png"],
+            "attack": "nailong_troo_attack.png",
+            "pain": "nailong_troo_pain.png",
+            "death": ["nailong_troo_dying.png", "nailong_troo_dead.png"],
             "scale": 1.08,
             "offsetY": 0.0
         },
         "SARG": {
             "name": "四足粉红咬人蛙（替换粉红/隐形恶魔）",
-            "idle": "nailong_sarg.png",
-            "attack": null,
-            "pain": null,
-            "death": null,
-            "scale": 1.12,
+            "idle": "nailong_sarg_walk1.png",
+            "walk": ["nailong_sarg_walk1.png", "nailong_sarg_walk2.png"],
+            "attack": "nailong_sarg_attack.png",
+            "pain": "nailong_sarg_pain.png",
+            "death": ["nailong_sarg_dying.png", "nailong_sarg_dead.png"],
+            "scale": 1.06,
             "offsetY": 0.0
         },
         "BOSS": {
             "name": "狐面妖王蛙（替换地狱男爵 Baron）",
-            "idle": "nailong_boss.png",
-            "attack": null,
-            "pain": null,
-            "death": null,
-            "scale": 1.15,
+            "idle": "nailong_boss_walk1.png",
+            "walk": ["nailong_boss_walk1.png", "nailong_boss_walk2.png"],
+            "attack": "nailong_boss_attack.png",
+            "pain": "nailong_boss_pain.png",
+            "death": ["nailong_boss_dying.png", "nailong_boss_dead.png"],
+            "scale": 1.12,
             "offsetY": 0.0
         }
     }
