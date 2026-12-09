@@ -220,16 +220,35 @@ class AppBootstrap {
 
     bootstrapPwa() {
         this.pwaMode = true;
+        let settled = false;
+        const fallbackTimer = setTimeout(() => {
+            if (!settled) {
+                settled = true;
+                this.logError("Service Worker ready timed out; falling back to Classic mode");
+                this.bootstrapClassic();
+            }
+        }, 3000);
+
         navigator.serviceWorker
             .register("./appServiceWorker.js")
             .then(() => {
                 navigator.serviceWorker.ready.then((registration) => {
+                    if (settled) {
+                        return;
+                    }
+                    settled = true;
+                    clearTimeout(fallbackTimer);
                     this.serviceWorker = registration;
                     navigator.serviceWorker.onmessage = this.onServiceWorkerMessage.bind(this);
                     this.checkVersion();
                 });
             })
             .catch((error) => {
+                if (settled) {
+                    return;
+                }
+                settled = true;
+                clearTimeout(fallbackTimer);
                 this.logError("Error registering the Service Worker", error);
                 this.bootstrapClassic();
             });

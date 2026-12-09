@@ -3,12 +3,12 @@ class AppServiceWorker {
     /** @type {Map<string, int>}  */ statsServerFiles;
     /** @type {Map<string, int>}  */ statsCachedSizes;
     /** @type {boolean}           */ debugEnabled = false;
-    /** @type {string}            */ version = "v1";
+    /** @type {string}            */ version = "v2";
     /** @type {string[]}          */ files = [
-        "/",
-        "/js/webapp/appBootstrap.js",
-        "/css/main.css",
-        "/manifest.webmanifest"
+        "./",
+        "./js/webapp/appBootstrap.js",
+        "./css/main.css",
+        "./manifest.webmanifest"
     ];
 
     /**
@@ -28,7 +28,7 @@ class AppServiceWorker {
     }
 
     install(event) {
-        event.waitUntil(this.loadNewVersion());
+        event.waitUntil(this.loadNewVersion().then(() => this.serviceWorker.skipWaiting()));
     }
 
     activate(event) {
