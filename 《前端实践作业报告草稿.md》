@@ -2,7 +2,7 @@
 
 > **课程名称**：大学网页前端实践  
 > **项目名称**：Web-DOOM HD（网页版 3D 毁灭战士：PC / 手机双端适配、WebGL 画质增强与 30 帧自定义奶蛙魔改版）  
-> **在线试玩地址**（腾讯云 EdgeOne 国内直连 HTTPS）：https://temp-h7wyelv0-hyzbjgir.edgeone.run?eo_token=de508ac8b9b8d95d51ee45383129670c&eo_time=1796802741  
+> **在线试玩地址**（GitHub Pages 永久免费 HTTPS）：https://eggqaq.github.io/milkfrog-doom/  
 > **本地离线体验**：解压作业包后双击根目录 `start-win.bat`（Windows）或 `start-mac.command`（macOS）
 
 ![在线试玩二维码](./demo-qrcode.png)

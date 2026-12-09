@@ -8,7 +8,7 @@
 ## 一、快速试玩
 
 ### 1. 在线公网试玩（HTTPS · 电脑 / 手机扫码直玩）
-- **在线地址**（腾讯云 EdgeOne 国内直连 HTTPS）：https://temp-h7wyelv0-hyzbjgir.edgeone.run?eo_token=de508ac8b9b8d95d51ee45383129670c&eo_time=1796802741
+- **在线地址**（GitHub Pages 永久免费 HTTPS）：https://eggqaq.github.io/milkfrog-doom/
 - **手机扫码试玩**：打开下方二维码图片 `demo-qrcode.png`，支持 4G/5G 流量直接横屏开玩（建议关闭竖屏锁定或横持手机）。
 
 ![在线试玩二维码](./demo-qrcode.png)
