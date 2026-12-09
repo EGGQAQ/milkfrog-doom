@@ -1,9 +1,10 @@
 ﻿param(
-    [string]$Root = (Join-Path (Split-Path -Parent $PSScriptRoot) "website"),
+    [string]$Root = "",
     [int]$StartPort = 8080
 )
 
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($Root)) { $Root = Join-Path (Split-Path -Parent $PSScriptRoot) "website" }
 $Root = [System.IO.Path]::GetFullPath($Root)
 if (-not (Test-Path $Root)) {
     Write-Host "[错误] 找不到站点目录: $Root" -ForegroundColor Red

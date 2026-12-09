@@ -1,43 +1,36 @@
 @echo off
-chcp 65001 >nul
-title Web-DOOM HD 本地一键启动器
-cd /d "%~dp0"
+title Web-DOOM HD Launcher
+pushd "%~dp0"
 
 echo ========================================================
-echo   Web-DOOM HD (奶蛙魔改高清复刻版) - 本地一键启动中
+echo   Web-DOOM HD - Local Server Starting...
 echo ========================================================
 echo.
 
-set PORT=8080
-set URL=http://localhost:%PORT%/
-
-:: 1. 优先使用 Python（若 8080 端口冲突或未安装，自动落回零依赖内置服务）
 where python >nul 2>nul
-if %errorlevel%==0 (
-    python -c "import http.server, socket; s=socket.socket(); s.bind(('127.0.0.1', %PORT%)); s.close()" >nul 2>nul
-    if %errorlevel%==0 (
-        echo [OK] 检测到 Python，正在启动本地服务 %URL% ...
-        start "" "%URL%"
-        python -m http.server %PORT% --bind 127.0.0.1 --directory website
-        goto :end
-    )
-)
+if errorlevel 1 goto try_py
+python -c "import http.server, socket; s = socket.socket(); s.bind(('127.0.0.1', 8080)); s.close()" >nul 2>nul
+if errorlevel 1 goto try_py
+echo [OK] Python detected. Starting http://localhost:8080/ ...
+if not defined WDOOM_NO_BROWSER start "" "http://localhost:8080/"
+python -m http.server 8080 --bind 127.0.0.1 --directory website
+goto done
 
+:try_py
 where py >nul 2>nul
-if %errorlevel%==0 (
-    py -3 -c "import http.server, socket; s=socket.socket(); s.bind(('127.0.0.1', %PORT%)); s.close()" >nul 2>nul
-    if %errorlevel%==0 (
-        echo [OK] 检测到 Python Launcher (py)，正在启动本地服务 %URL% ...
-        start "" "%URL%"
-        py -3 -m http.server %PORT% --bind 127.0.0.1 --directory website
-        goto :end
-    )
-)
+if errorlevel 1 goto try_ps1
+py -3 -c "import http.server, socket; s = socket.socket(); s.bind(('127.0.0.1', 8080)); s.close()" >nul 2>nul
+if errorlevel 1 goto try_ps1
+echo [OK] Python Launcher detected. Starting http://localhost:8080/ ...
+if not defined WDOOM_NO_BROWSER start "" "http://localhost:8080/"
+py -3 -m http.server 8080 --bind 127.0.0.1 --directory website
+goto done
 
-:: 2. 零依赖终极兜底：Windows 原生 PowerShell 内置 HTTP 服务（无需 Python / Node / 管理员权限）
-echo [OK] 正在启用 Windows 原生零依赖内置服务（无需安装任何运行环境）...
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\win-static-server.ps1" -Root "%~dp0website" -StartPort %PORT%
+:try_ps1
+echo [OK] Starting built-in Windows zero-dependency server...
+powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\win-static-server.ps1" -StartPort 8080
 
-:end
+:done
+popd
 echo.
 pause
