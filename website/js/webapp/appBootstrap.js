@@ -134,8 +134,15 @@ class AppBootstrap {
         this.pwaDisabled = true;
     }
 
+    _resolveBaseUrl(url) {
+        if ((typeof url === 'string') && url.startsWith('/') && !url.startsWith('//')) {
+            return '.' + url;
+        }
+        return url;
+    }
+
     addBootstrapDefinition(jsonUrl) {
-        this.definitionUrls.push(jsonUrl);
+        this.definitionUrls.push(this._resolveBaseUrl(jsonUrl));
     }
 
     setReadyCallback(callback) {
@@ -156,10 +163,11 @@ class AppBootstrap {
     }
 
     buildUrl(url) {
+        const resolved = this._resolveBaseUrl(url);
         if (this.pwaMode) {
-            return url;
+            return resolved;
         }
-        return url + '?v=' + encodeURIComponent(this.getVersion());
+        return resolved + '?v=' + encodeURIComponent(this.getVersion());
     }
 
     /**
