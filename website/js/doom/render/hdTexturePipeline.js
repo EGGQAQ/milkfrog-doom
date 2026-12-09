@@ -333,7 +333,7 @@ class HdTexturePipeline {
                 resolve(ctx.getImageData(0, 0, w, h));
             };
             img.onerror = () => resolve(null);
-            img.src = url + '?swBypass=1';
+            img.src = (url.includes('swBypass=') ? url : (url + (url.includes('?') ? '&' : '?') + 'swBypass=1'));
         });
     }
 }

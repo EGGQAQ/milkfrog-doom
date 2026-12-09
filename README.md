@@ -1,148 +1,70 @@
-# Spipu-Doom
+# Web-DOOM HD · 奶蛙军团复古高清复刻版
 
-Doom in the browser, in pure JavaScript — no framework, no build step, no server side. Bring your own WAD — Doom, Doom II, Heretic, or the free Freedoom — and it is converted on the fly, entirely in the browser: levels, monsters, weapons, sounds and music as in the original. Play alone, or with up to four players in cooperative or deathmatch, their devices paired by QR code. Installable as a PWA, playable offline, with keyboard and mouse, a gamepad or touch controls; five save slots per WAD, and an automap revealed as you explore.
+> **大学网页前端实践作业**（非商用、非公开运营）  
+> 基于纯前端开源 WebGL 引擎 [`spipu/doom-js`](https://github.com/spipu/doom-js)（MIT License）深度二次开发与前端工程化重构，实现 **PC / 手机 PE 双端自适应交互**、**WebGL 实时高清画质管线与经典/高清一键对比**、**全中文战术 HUD**、**30 帧 1993 复古像素风奶蛙魔改敌人动画**、**自定义阴森无缝循环 BGM 与 3D 空间怪物语音**。
 
-**Play it: [doom.spipu.net](https://doom.spipu.net/)**
+---
 
-![The main menu](doc/menu.jpg)
+## 一、快速试玩
 
-Built on the Spipu3D engine and the PWA core of [3d-engine](https://github.com/spipu/3d-engine), copied as they are.
+### 1. 在线公网试玩（HTTPS · 电脑 / 手机扫码直玩）
+- **在线地址**：*(阶段 5 部署完成后自动填入)*
+- **手机扫码试玩**：打开下方二维码图片 `demo-qrcode.png`，支持 4G/5G 流量直接横屏开玩（建议关闭竖屏锁定或横持手机）。
 
-## Description
+![在线试玩二维码](./demo-qrcode.png)
 
-Spipu-Doom (`index.html`) ships as a PWA and converts **any Doom-format WAD on the fly, entirely in the browser**: WAD files are stored in IndexedDB, parsed in JS (geometry, textures, doors, lifts, switches, monsters, weapons, sounds and music) and turned directly into in-memory engine objects — no server-side conversion, no generated files. Everything game-specific lives in **game profiles** (Doom, Freedoom, **Heretic**…) auto-detected from the WAD content, so other Doom-engine games plug in without touching the converter.
+### 2. 本地一键启动（离线无网也能玩）
+项目采用纯前端零构建架构，解压后双击对应系统脚本即可在 3 秒内自动启动本地静态服务并打开浏览器（默认 `http://localhost:8080/`）：
 
-- **[On-the-fly WAD conversion](doc/wad-conversion.md)** — any Doom-format WAD turned into playable levels inside the browser, with no generated file and no server.
-- **[Game profiles](doc/game-profiles.md)** — Doom, Freedoom, Heretic and the other games recognised from the WAD, everything specific to a game held in its profile.
-- **[Levels and story texts](doc/levels.md)** — the vanilla progression with its secret levels and UMAPINFO, the tally and the chapter texts.
-- **[Moving elements and sector effects](doc/moving-elements.md)** — doors, lifts, stairs, crushers, switches and teleporters; damaging floors, lights and scrolling walls.
-- **[Liquids](doc/liquids.md)** — the liquid floors each game declares, with their splashes and water surfaces.
-- **[World things](doc/world-things.md)** — decorations, pickups and keys, lit and animated like the original.
-- **[Monsters](doc/monsters.md)** — both complete bestiaries with the vanilla AI, attacks, infighting and boss deaths.
-- **[Weapons](doc/weapons.md)** — the nine Doom and eight Heretic weapons, hitscans, projectiles and impact decals.
-- **[Player](doc/player.md)** — the vanilla physics and equipment, with jump, crouch and fall damage as options.
-- **[HUD and automap](doc/hud-and-automap.md)** — a modern HUD adapting to the game, and the automap revealed as you explore.
-- **[Sound and music](doc/sound.md)** — the WAD's own sounds, and its music synthesized on an emulated OPL3 chip.
-- **[Multiplayer](doc/multiplayer.md)** — screen sharing, cooperative and deathmatch for up to four players, paired by QR code over WebRTC, with no game server.
-- **[Menus](doc/menus.md)** — the WAD list, the menu of each WAD, the pause and death menus.
-- **[Saves](doc/saves.md)** — five slots per WAD, the whole game state restored exactly.
-- **[Options and settings](doc/options.md)** — display, game, multiplayer, sound and control settings, the renderer and the language.
+- **Windows**：双击根目录 [`start-win.bat`](./start-win.bat)
+- **macOS / Linux**：双击或终端运行根目录 [`start-mac.command`](./start-mac.command)（若 macOS 首次提示权限，在终端执行 `chmod +x start-mac.command` 后再双击）
 
-## How to install
+---
 
-Worth doing on mobile, where the browser bars otherwise eat the screen. There is no in-app install button: the browser's own menu does it.
+## 二、核心亮点与改造清单
 
-- **iOS / iPadOS** — use **Safari** (the option is unreliable in the other iOS browsers): tap the *Share* button, scroll down the sheet, *Add to Home Screen*, then *Add*. Launch it from the new icon. iOS ignores the landscape request, so turn the device to landscape yourself.
-- **Android** — use **Chrome** (Edge and Samsung Internet work too): accept the install banner if it appears, otherwise *⋮* → *Install app* (older versions say *Add to Home screen*), then *Install*. It comes up in landscape on its own.
-- **Desktop** — Chrome and Edge: the install icon in the address bar, or *⋮* → *Install*. Firefox has no PWA install; just play in the tab.
+| 模块 | 实现亮点 |
+| :--- | :--- |
+| **零配置即开即玩** | 内置官方合法免费的 Shareware v1.9 关卡包 `website/wad/doom1.wad`（第一章 E1M1–E1M9），首次访问自动载入 IndexedDB；首页同时保留自定义 `.wad` 文件上传入口，可无缝游玩完整版或开源 Freedoom。 |
+| **PC / PE 双端统一输入** | 封装独立 `InputManager` + `TouchController`：PC 支持 `WASD` + Pointer Lock 鼠标瞄准 + `E`/空格交互 + `1–7`/滚轮切枪；PE 端支持 `Touch.identifier` 隔离的多点触控（左动态摇杆 + 右划屏转向 + 右下悬浮开火/交互/切枪/跳跃键）、安全区适配（`env(safe-area-inset-*)`）、防误触锁定与竖屏引导。 |
+| **WebGL 高清渲染管线** | 实时 2× 边缘锐化超分（Scale2x/xBR-lite，拒绝发糊线性拉伸）、`EXT_texture_filter_anisotropic` 各向异性过滤、开火枪口暖色动态点光源、Bloom 泛光、暗角、受伤红闪与 CRT 复古扫描线滤镜；游戏内顶部支持 **【高清增强 / 经典画质】一键实时对比**，移动端自动开启 DPR ≤ 1.5× 等性能保护阀。 |
+| **30 帧奶蛙魔改敌人系统** | 覆盖第一章全部 5 种核心怪物（`POSS` 呆滞新兵蛙、`SPOS` 狂笑霰弹教官蛙、`TROO` 烈焰哪吒蛙、`SARG` 四足粉红咬人蛙、`BOSS` 狐面妖王蛙），每只均配齐 `walk1 / walk2 / attack / pain / dying / dead` **6 帧复古 1993 像素动画**（共 30 帧），保留真实趴地尸体高度比例，且可在设置中一键切回 1993 原版怪物。 |
+| **全中文 UI & 沉浸音频** | 全量 307 条简体中文界面汉化 + 现代战术着陆页；接入自制节拍无缝循环阴森 BGM，以及 7 段 3D 空间定位 + 体型变调 + 防叠音限流的自定义奶蛙笑声与语音音效。 |
 
-## How to play
+---
 
-Nothing to download and nothing to configure — the game runs in the page.
+## 三、自定义扩展指南
 
-1. **Add a WAD.** No game data ships with Spipu-Doom. [Freedoom](https://freedoom.github.io/) is free and BSD licensed: download it, unzip it, then load `freedoom1.wad` or `freedoom2.wad` with *Add a WAD file › Local file*. *By URL* takes any Doom-format WAD reachable over HTTP with CORS enabled. Doom, Doom II and Heretic WADs work the same way, if you own them.
-2. **Select the WAD**, then *New game* → episode (skipped when the WAD has only one) → skill, and play.
+- **替换敌人形象**：修改 [`website/custom-assets/enemies/enemies.json`](./website/custom-assets/enemies/enemies.json)，支持“仅放 1 张透明 PNG 自动补全程序化动效”和“完整多帧精灵动画”两种模式，详见 [`website/custom-assets/enemies/README.md`](./website/custom-assets/enemies/README.md)。
+- **替换场景贴图**：在 `website/custom-assets/textures/textures.json` 中映射贴图名到自定义 PNG 即可局部覆盖原版材质。
+- **替换 BGM / 怪物音效**：直接覆盖 `website/custom-assets/audio/custom-bgm.mp3` 或 `website/custom-assets/audio/sfx/` 下对应音频文件，在设置面板可随时一键切换原版/自定义。
 
-Once it is installed and a WAD is stored, it needs no network at all: the app files are Service-Worker cached and the WAD lives in IndexedDB.
+---
 
-It also **updates itself**: every launch checks for a new version and, when there is one, re-downloads the app whole before starting — nothing to reinstall, no cache to clear by hand. Stored WADs and saved games are untouched by an update.
+## 四、开源致谢与工作边界
 
-## Controls
+- **开源复用部分**：底层 DOOM 仿真循环、WAD 二进制解析、碰撞物理、OPL MIDI 合成器与基础 3D 渲染框架复用自 [`spipu/doom-js`](https://github.com/spipu/doom-js)（遵循 [`LICENSE.md`](./LICENSE.md) MIT 协议）；默认关卡数据使用 id Software 公开免费发行的 DOOM Shareware v1.9 WAD；二次创作敌人形象灵感参考开源社区素材库 `Orliss/nailong`。
+- **个人前端重构与共创部分**：双端统一输入抽象层与移动端多点触控控制器、WebGL 实时边缘锐化与动态光影管线、多帧自定义敌人替换与运行时轻量挂载机制（修复战斗中重跑全图碰撞重建卡死）、全量中文化与现代响应式 HUD、阴森无缝循环 BGM 与 3D 空间怪物语音管线、跨平台一键启动脚本与公网静态部署工程化。
 
-Keyboard defaults below are **physical key positions** (WASD = ZQSD on an AZERTY layout) and every one of them can be remapped in the Options modal (from a WAD's menu), one key per action — except `ESC`, the fixed pause key. The gamepad defaults below fit a PlayStation 5 pad; its buttons (pause included) and its four stick axes can be remapped the same way, one button or axis per action.
+---
 
-| Keyboard / mouse | Gamepad | Action |
-|---|---|---|
-| WASD | Left stick | Move / strafe (analog on the stick) |
-| Mouse (click canvas first) | Right stick | Look around |
-| Left Shift (hold) | Left stick press, L3 (hold) | Run at the original game's speed; the virtual pad has a run toggle beside the map button |
-| Space | Button 1 | Jump |
-| C | Button 0 | Crouch |
-| E | Button 3 | Interact (open door, trigger lift or switch) |
-| Left click / Q | Right trigger (button 7) | Fire the active weapon |
-| ESC | Button 9 | Pause menu over the frozen game (`ESC` not remappable) |
-| F / G | Buttons 4 / 5 | Previous / next weapon (wrapping) |
-| — (to bind: Weapon 1 to 7) | — | Weapon of that slot; pressed again, the next weapon of the same slot (shotgun ↔ super shotgun) |
-| H | — | Toggle the game HUD ↔ debug overlay (keyboard only) |
-| Tab | D-pad up | Show / hide the automap over the game |
-| IJKL | — | Look around — keyboard fallback when the mouse / Pointer Lock is unavailable |
-| O | — | Debug cheat (not remappable): grant the full kit |
+## 五、目录结构速览
 
-The gamepad is only visible to the page after a button has been pressed on it (browser privacy rule); it then takes priority over keyboard+mouse. Touch-only devices select the virtual gamepad (see [Inputs](doc/options.md)). The **Device** line of Options > Controls keeps this automatic choice or forces one of the devices available, and lists the settings of the device in use. On iOS the touch mapping and the menus stay aligned with the display across device rotation.
-
-## Run it locally
-
-A modern browser (Chrome, Firefox, Edge) and any static HTTP server (Apache, Nginx, `python3 -m http.server`) — no build step, nothing server side:
-
-```bash
-python3 -m http.server 8080 --directory website
+```text
+.
+├── start-win.bat                  # Windows 一键本地启动脚本
+├── start-mac.command              # macOS/Linux 一键本地启动脚本
+├── README.md                      # 项目说明文档
+├── PRD.md                         # 产品需求文档
+├── DESIGN_STYLE.md                # 视觉与交互共创指南
+├── 《前端实践作业报告草稿.md》       # 课程前端实践作业报告
+├── demo-qrcode.png                # 公网在线试玩二维码
+├── docs/screenshots/              # 迭代历程与画质/角色对比实拍图
+├── bench/                         # 引擎静态校验套件（node bench/run.js --suite static）
+└── website/                       # 纯静态可部署站点根目录
+    ├── index.html
+    ├── wad/doom1.wad              # 内置官方免费第一章关卡包
+    ├── custom-assets/             # 自定义敌人(30帧)、贴图钩子、BGM 与怪物音效
+    ├── css/                       # 样式与响应式战术 HUD
+    └── js/                        # 引擎源码、双端输入、HD 渲染管线与自定义魔改模块
 ```
-
-Then open `http://localhost:8080` and follow the steps of *How to play* above.
-
-## Checks
-
-Run from the repository root, in Node, without a browser, on the WADs found in `.source/wad/`:
-
-```bash
-node bench/run.js                             # every suite, against the golden files of bench/golden/
-node bench/run.js --suite build               # one suite
-node bench/run.js --wad Doom1 --wad heretic   # some WADs only
-node bench/run.js --update                    # records a wanted change, in the same commit as its cause
-```
-
-A difference names the level or scenario that changed.
-
-- `anomalies` — every level converted, then searched for what the converter left out: faces without a texture, animated textures left still, missing textures and sprites, switch images that cannot toggle, specials no table handles, inexact flat triangulations.
-- `build` — every level of every WAD converted as the game does, fingerprinted on what the loader holds afterwards, plus a few liquid levels built again with their water sheets.
-- `codecs` — turn states and commands encoded as the main does, decoded as a sub does and re-encoded: the bytes must match.
-- `net` — the network layer: compact signal, pairing envelope, chunked messages, reachability verdicts and lobby seats.
-- `perf` — call counts of the simulation's hot paths along the standard scenarios.
-- `progression` — per level, its exits, finales, music and name; per WAD, its title and version.
-- `replica` — a main and a sub through the turn cycle in every mode: the state the sub re-captures must equal the one it received.
-- `save` — a save captured half-way through a scenario, restored on a rebuilt level and played on; its drift from the uninterrupted run is recorded.
-- `simulation` — scripted scenarios driven frame by frame, fingerprinted on the player's trace and on the save captured at the end.
-- `static` — the translation catalogs complete in every language with the same placeholders, every code used and resolvable, `js/libBootstrap.json` consistent with the disk.
-
-## Tree
-
-```
-bench/                        Non-regression bench run in Node (bench/run.js)
-├── golden/                   The golden fingerprints, committed with the change that causes them
-├── lib/                      The game loaded in Node: level builds, simulation and replica runs, fingerprints
-└── suite/                    The suites: build, simulation, codecs, network, replica, saves, progression, static, anomalies, performance
-doc/                          What the game does, one file per subject, and the screenshot shown in this README
-website/                      The application, served as it is
-├── assets/
-│   ├── spipu/                Our own graphics: the generic splash masks, colourised at level load
-│   └── uzdoom/               UZDoom impact-decal graphics + finale texts (GPL v3 — own LICENSE.md + README.md)
-├── css/                      Shell + doom menu theme; webapp/: the structure of the generic menus
-├── icon/                     The standard icon set
-├── js/
-│   ├── doom/                 The Spipu-Doom game: level lifecycle and loop, sessions, players and their bodies, simulation, rules of each mode, presentation, settings, texts (en + fr + it + es)
-│   │   ├── automap/          Level map: line model, state, and the vanilla BSP reveal
-│   │   ├── hud/              Game HUD + debug overlay + automap layer
-│   │   ├── menu/             DOM menu screens and modals of the game (WAD list and its add-a-WAD modal, WAD menu, episodes, difficulty, multiplayer, options and controls, pause, death, tally, save slots)
-│   │   ├── monster/          Monster system: defs, 35 Hz driver, locomotion, senses, attacks, damage, boss deaths, the Icon of Sin, and the drawable body views with their renderer
-│   │   ├── net/              Multiplayer of the game, over the session of webapp/net/: its protocol and invite (the WAD), its main and sub sessions, the replicated turn state and commands with their binary codecs, the replica applier
-│   │   ├── object/           Immutable definitions (weapons, ammo, items, decorations, thing and item catalogs)
-│   │   ├── save/             Save slots + level snapshot (deterministic rebuild + state patch)
-│   │   ├── sound/            Game audio: WAD sound loading, logical-name catalog (profile SNDINFO tables), music orchestration
-│   │   ├── wad/              WAD reading + IndexedDB storage, game profiles (profile/), on-the-fly converter (convert/)
-│   │   └── weapon/           Weapon machinery: psprite machine, hitscan, projectiles, effects, decals, and the drawable weapon and projectile views with their renderers
-│   ├── engine/               Spipu3D 3D engine (copy of 3d-engine)
-│   └── webapp/               PWA core: bootstrap, storage, settings, translations, inputs, menus, network (copy of 3d-engine)
-└── lib/
-    ├── libadlmidi/           Vendored libADLMIDI-JS OPL3 synthesizer (LGPL v3 — own LICENSE.md + modification README.md)
-    ├── oswald/               Vendored Oswald font of the menus (SIL OFL 1.1 — own LICENSE.md + README.md)
-    └── zxing-wasm/           Vendored zxing-wasm QR code reader and writer (MIT, Apache-2.0, BSD-3 — own LICENSE.md + README.md)
-```
-
-## License
-
-This program is distributed under the MIT License — see the [./LICENSE.md](./LICENSE.md) file, except:
-
-* the `website/assets/uzdoom/` directory (impact-decal graphics and finale texts taken from UZDoom), distributed under the GPL v3, with its own LICENSE.md and attribution README.
-* the `website/lib/libadlmidi/` directory (the vendored libADLMIDI-JS music synthesizer), distributed under the LGPL v3, with its own LICENSE.md and attribution README.
-* the `website/lib/oswald/` directory (the Oswald font of the menus), distributed under the SIL Open Font License 1.1, with its own LICENSE.md and attribution README.
-* the `website/lib/zxing-wasm/` directory (the vendored QR code library), distributed under the MIT, Apache-2.0 and BSD-3-Clause licences of its three components, all permissive, with its own LICENSE.md.
