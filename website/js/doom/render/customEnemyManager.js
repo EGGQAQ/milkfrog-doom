@@ -330,13 +330,13 @@ class CustomEnemyManager {
         const aspect    = imageData.width / Math.max(1, imageData.height);
         const halfWidth = (height * aspect) / 2;
 
-        const texId = loader.textures().loadFromData(null, imageData);
+        const texId = loader.textures().spawnFromData(null, imageData);
         const tex   = loader.textures().get(texId);
         if (tex) {
             tex._isCustomHd = true;
         }
 
-        const objId = loader.objects().loadBillboardFromData(null, {
+        const objId = loader.objects().spawnBillboardFromData(null, {
             billboard:     true,
             textures:      [texId],
             halfWidth:     halfWidth,

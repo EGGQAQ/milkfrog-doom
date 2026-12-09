@@ -23,6 +23,19 @@ class Object3dLoader extends AbstractLoader {
         return entity.getId();
     }
 
+    // Runtime billboard spawn finalising only this entity: avoids triggering
+    // global _checkFullyLoaded() and rebuilding world collision mid-combat.
+    spawnBillboardFromData(code, data) {
+        const entity = new Billboard(this._entities.length, null, () => {});
+        this._registerNewEntity(code, entity);
+        entity.configure(data);
+        entity.setLoaded();
+        this._loaded = true;
+        entity.finalizeInit();
+
+        return entity.getId();
+    }
+
     // Texture entries: a url, or an already loaded texture id
     _populateFromData(entity, data) {
         entity.setRenderTint(data.tint ?? null);
