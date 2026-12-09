@@ -34,6 +34,46 @@ class DoomSoundSystem {
     static LIBADLMIDI_PROCESSOR_URL = '/lib/libadlmidi/libadlmidi.dosbox.slim.processor.js';
     static LIBADLMIDI_WASM_URL      = '/lib/libadlmidi/libadlmidi.dosbox.slim.core.wasm';
     static CUSTOM_BGM_URL           = './custom-assets/audio/custom-bgm.mp3';
+    static CUSTOM_SFX_DIR           = './custom-assets/audio/sfx/';
+    static CUSTOM_SFX_FILES         = {
+        who_full:    'nailong_who_full.mp3',
+        who_short:   'nailong_who_short.mp3',
+        andi:        'nailong_andi.mp3',
+        laugh_1:     'nailong_laugh_1.mp3',
+        laugh_2:     'nailong_laugh_2.mp3',
+        laugh_pain:  'nailong_laugh_pain.mp3',
+        laugh_death: 'nailong_laugh_death.mp3'
+    };
+
+    // Logical monster sound event -> custom Nailong SFX pool & spatial limit
+    // (preserves weapon fire sounds while replacing monster voices when custom enemies are enabled)
+    static CUSTOM_MONSTER_SFX_MAP = {
+        'grunt/sight':    {pool: ['who_short', 'who_full', 'laugh_1', 'andi'], limit: 2, pitch: 1.00},
+        'shotguy/sight':  {pool: ['who_short', 'who_full', 'laugh_2', 'andi'], limit: 2, pitch: 0.96},
+        'chainguy/sight': {pool: ['who_short', 'laugh_2'],                     limit: 2, pitch: 0.93},
+        'imp/sight':      {pool: ['who_short', 'laugh_1', 'laugh_2'],          limit: 2, pitch: 1.12},
+        'demon/sight':    {pool: ['laugh_2', 'andi', 'who_short'],             limit: 2, pitch: 0.90},
+        'baron/sight':    {pool: ['who_full'],                                 limit: 1, pitch: 0.84},
+
+        'grunt/active':   {pool: ['laugh_1', 'laugh_2', 'who_short'],          limit: 2, pitch: 1.00},
+        'shotguy/active': {pool: ['laugh_2', 'laugh_1', 'andi'],               limit: 2, pitch: 0.96},
+        'imp/active':     {pool: ['laugh_1', 'laugh_2'],                       limit: 2, pitch: 1.12},
+        'demon/active':   {pool: ['laugh_2', 'laugh_1'],                       limit: 2, pitch: 0.90},
+        'baron/active':   {pool: ['laugh_1', 'who_short'],                     limit: 1, pitch: 0.84},
+
+        'grunt/pain':     {pool: ['laugh_pain', 'andi'],                       limit: 3, pitch: 1.02},
+        'shotguy/pain':   {pool: ['laugh_pain', 'andi'],                       limit: 3, pitch: 0.96},
+        'imp/pain':       {pool: ['laugh_pain'],                               limit: 3, pitch: 1.14},
+        'demon/pain':     {pool: ['laugh_pain', 'andi'],                       limit: 3, pitch: 0.88},
+        'baron/pain':     {pool: ['laugh_pain', 'andi'],                       limit: 2, pitch: 0.82},
+
+        'grunt/death':    {pool: ['laugh_death', 'andi'],                      limit: 3, pitch: 1.00},
+        'shotguy/death':  {pool: ['laugh_death', 'andi'],                      limit: 3, pitch: 0.95},
+        'chainguy/death': {pool: ['laugh_death'],                              limit: 3, pitch: 0.92},
+        'imp/death':      {pool: ['laugh_death', 'laugh_pain'],                limit: 3, pitch: 1.10},
+        'demon/death':    {pool: ['laugh_death'],                              limit: 3, pitch: 0.88},
+        'baron/death':    {pool: ['laugh_death'],                              limit: 2, pitch: 0.80}
+    };
 
     // Logical menu event → tone: navigation and value adjust share the
     // discreet tick, validations the brighter one, back/close the lower one.
@@ -70,6 +110,8 @@ class DoomSoundSystem {
         this._customBgmSource    = null;
         this._customBgmFailed    = false;
         this._customBgmWanted    = false;
+        this._customMonsterSfx   = new Map();
+        this._customSfxLoading   = false;
     }
 
     // Idempotent — called on every menu boot (the navigator is recreated):
@@ -87,8 +129,10 @@ class DoomSoundSystem {
             ));
             this._engine.onRunning(() => {
                 this._syncCustomBgm();
+                this._preloadCustomMonsterSfx();
             });
             this._registerUiTones();
+            this._preloadCustomMonsterSfx();
         }
 
         return this.applyVolumes();
@@ -301,7 +345,7 @@ class DoomSoundSystem {
         const handle      = this._effectPlayer.play(sample, {
             gain:       params.gain,
             pan:        params.pan,
-            pitch:      DoomSoundListener.pitchFor(resolved.pitch ?? this._pitchRange),
+            pitch:      (resolved.customPitch ?? DoomSoundListener.pitchFor(resolved.pitch ?? this._pitchRange)),
             loop:       (options.loop === true),
             key:        resolved.lump,
             origin:     origin,
@@ -580,7 +624,68 @@ class DoomSoundSystem {
         return null;
     }
 
+    _preloadCustomMonsterSfx() {
+        if (this._customSfxLoading || (this._engine === null) || (typeof fetch !== 'function')) {
+            return;
+        }
+        const ctx = this._engine.getContext();
+        if (!ctx) {
+            return;
+        }
+        this._customSfxLoading = true;
+        const entries = Object.entries(DoomSoundSystem.CUSTOM_SFX_FILES);
+        entries.forEach(([key, file], index) => {
+            const url = DoomSoundSystem.CUSTOM_SFX_DIR + file + '?swBypass=1&v=1';
+            fetch(url)
+                .then((res) => (res.ok ? res.arrayBuffer() : null))
+                .then((bytes) => ((bytes !== null) ? ctx.decodeAudioData(bytes) : null))
+                .then((audioBuf) => {
+                    if (!audioBuf || (audioBuf.length === 0)) {
+                        return;
+                    }
+                    const sample = new SoundSample(-(index + 100), url, () => {});
+                    sample.setContext(ctx).setPcm(audioBuf.sampleRate, audioBuf.getChannelData(0)).finalizeInit();
+                    this._customMonsterSfx.set(key, sample);
+                })
+                .catch((error) => {
+                    console.warn('DoomSoundSystem - unable to load custom monster SFX [' + file + ']: ' + error.message);
+                });
+        });
+    }
+
+    _resolveCustomMonsterSample(name) {
+        if ((typeof doomSettings === 'undefined') || !doomSettings.getDisplayCustomEnemies()) {
+            return null;
+        }
+        const spec = (DoomSoundSystem.CUSTOM_MONSTER_SFX_MAP[name] ?? null);
+        if (spec === null) {
+            return null;
+        }
+        const ready = spec.pool.filter((key) => this._customMonsterSfx.has(key));
+        if (ready.length === 0) {
+            return null;
+        }
+        const pickedKey = ready[Math.floor(Math.random() * ready.length)];
+        const sample    = this._customMonsterSfx.get(pickedKey);
+        const jitter    = 0.96 + (Math.random() * 0.08);
+        return {
+            resolved: {
+                lump:        'CUSTOM_NAILONG_' + pickedKey,
+                pitch:       null,
+                customPitch: spec.pitch * jitter,
+                limit:       spec.limit,
+                limitRange:  256,
+                singular:    false
+            },
+            sample: sample
+        };
+    }
+
     _resolveSample(name) {
+        const custom = this._resolveCustomMonsterSample(name);
+        if (custom !== null) {
+            return custom;
+        }
         if (this._catalog === null) {
             return null;
         }
